@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import Image from "next/image";
+import { Plus, Pencil, Trash2, Compass } from "lucide-react";
 import { getAllCategoriesForAdmin, deleteCategory } from "@/lib/explore";
 import type { ExploreCategory } from "@/lib/types";
 
@@ -29,53 +30,99 @@ export default function AdminExplorePage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h1 className="font-serif text-2xl text-ink">Explore Djerba</h1>
-        <Link href="/admin/explore/new" className="flex items-center gap-2 rounded-md bg-djerba px-4 py-2.5 text-sm font-medium text-cream hover:bg-djerba-dark">
-          <Plus size={16} />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-ink/35">Island guide</p>
+          <h1 className="mt-2 font-serif text-[30px] leading-none text-ink">Explore Djerba</h1>
+          <p className="mt-2 text-[13px] text-ink/50">
+            {categories.length} {categories.length === 1 ? "category" : "categories"} in the guide.
+          </p>
+        </div>
+
+        <Link
+          href="/admin/explore/new"
+          className="inline-flex items-center gap-2 rounded-md bg-djerba px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-cream transition-colors hover:bg-djerba-dark"
+        >
+          <Plus size={14} />
           Add category
         </Link>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-lg border border-black/10 bg-white">
+      <div className="mt-6">
         {loading ? (
-          <p className="p-6 text-sm text-ink/50">Loading categories...</p>
+          <div className="space-y-2">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-[76px] animate-pulse rounded-lg bg-white/70" />
+            ))}
+          </div>
         ) : categories.length === 0 ? (
-          <p className="p-6 text-sm text-ink/50">No categories yet.</p>
+          <div className="rounded-lg border border-dashed border-ink/10 bg-white/60 px-6 py-16 text-center">
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-shell text-djerba/50">
+              <Compass size={19} />
+            </span>
+            <p className="mt-4 font-serif text-lg text-ink/70">No categories yet.</p>
+            <p className="mt-2 text-[12.5px] text-ink/40">Add restaurants, beaches, transport — anything worth sharing.</p>
+          </div>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-black/10 text-ink/50">
-              <tr>
-                <th className="px-5 py-3 font-medium">Title</th>
-                <th className="px-5 py-3 font-medium">Order</th>
-                <th className="px-5 py-3 font-medium">Status</th>
-                <th className="px-5 py-3 font-medium">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {categories.map((category) => (
-                <tr key={category.id} className="border-b border-black/5 last:border-0">
-                  <td className="px-5 py-3 font-medium text-ink">{category.title}</td>
-                  <td className="px-5 py-3 text-ink/70">{category.order}</td>
-                  <td className="px-5 py-3">
-                    <span className={"rounded-full px-2.5 py-1 text-xs font-medium " + (category.published ? "bg-sea/20 text-djerba" : "bg-black/5 text-ink/60")}>
-                      {category.published ? "published" : "draft"}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3">
-                    <div className="flex items-center gap-3">
-                      <Link href={"/admin/explore/" + category.id} className="text-djerba hover:underline">
-                        Edit
-                      </Link>
-                      <button onClick={() => handleDelete(category.id)} className="text-terracotta hover:underline">
-                        Delete
-                      </button>
+          <div className="overflow-hidden rounded-lg border border-ink/[0.07] bg-white">
+            {categories.map((category) => (
+              <div
+                key={category.id}
+                className="flex flex-wrap items-center gap-3 border-b border-ink/[0.05] px-4 py-3 transition-colors last:border-0 hover:bg-shell/50 sm:flex-nowrap sm:px-5"
+              >
+                <div className="relative h-14 w-16 shrink-0 overflow-hidden rounded-md bg-sand">
+                  {category.coverImage ? (
+                    <Image
+                      src={category.coverImage}
+                      alt={category.title}
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-ink/20">
+                      <Compass size={16} />
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13.5px] font-medium text-ink">{category.title}</p>
+                  <p className="truncate text-[11.5px] text-ink/45">{category.summary}</p>
+                </div>
+
+                <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.1em]">
+                  <span className="rounded-full bg-shell px-2 py-0.5 text-ink/45">#{category.order}</span>
+                  <span
+                    className={
+                      "rounded-full px-2 py-0.5 " +
+                      (category.published ? "bg-sea/20 text-djerba" : "bg-ink/[0.05] text-ink/50")
+                    }
+                  >
+                    {category.published ? "published" : "draft"}
+                  </span>
+                </div>
+
+                <div className="flex w-full items-center justify-end gap-1.5 sm:w-auto">
+                  <Link
+                    href={"/admin/explore/" + category.id}
+                    className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium text-djerba transition-colors hover:bg-djerba/[0.07]"
+                  >
+                    <Pencil size={12} />
+                    Edit
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(category.id)}
+                    className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-medium text-terracotta/80 transition-colors hover:bg-terracotta/[0.07] hover:text-terracotta"
+                  >
+                    <Trash2 size={12} />
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         )}
       </div>
     </div>

@@ -38,7 +38,12 @@ export interface Property {
   media: PropertyMedia;
   featured: boolean;
   status: PropertyStatus;
+  /** false hides the house from the public site; true keeps it visible. */
   available: boolean;
+  /** true keeps the house visible but flags it as currently rented. */
+  rented?: boolean;
+  /** ISO date (YYYY-MM-DD) when a rented house becomes available again. */
+  availableFrom?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -68,11 +73,42 @@ export interface HomepagePromoCard {
   image: string;
 }
 
+/** Which homepage sections are shown. */
+export interface HomepageSections {
+  promoCards: boolean;
+  categories: boolean;
+  photoBanner: boolean;
+  whyUs: boolean;
+  closing: boolean;
+}
+
+/**
+ * Copy overrides. An empty string means "use the built-in translated copy",
+ * so the English/French switch keeps working until the owner writes their own.
+ */
+export interface HomepageContent {
+  heroEyebrow: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroNote: string;
+  categoriesScript: string;
+  categoriesTitle: string;
+  whyScript: string;
+  whyTitle: string;
+  whySubtitle: string;
+  closingScript: string;
+  closingTitle: string;
+  closingSubtitle: string;
+  closingCta: string;
+}
+
 export interface HomepageSettings {
   promoCards: HomepagePromoCard[];
   bannerImages: string[];
   bannerHeadline: string;
   bannerSubtext: string;
+  sections: HomepageSections;
+  content: HomepageContent;
 }
 
 export interface ExploreCategory {

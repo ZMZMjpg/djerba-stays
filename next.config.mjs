@@ -17,6 +17,11 @@ const nextConfig = {
         protocol: "https",
         hostname: "images.unsplash.com",
       },
+      // Allow any https image URL pasted in the admin.
+      {
+        protocol: "https",
+        hostname: "**",
+      },
     ],
     formats: ["image/avif", "image/webp"],
   },

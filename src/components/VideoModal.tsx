@@ -38,6 +38,7 @@ export default function VideoModal({
       <button
         type="button"
         onClick={() => setOpen(true)}
+        aria-label="Play property video"
         className="group relative aspect-video w-full overflow-hidden rounded-lg bg-sand"
       >
         {posterUrl && (
@@ -45,40 +46,38 @@ export default function VideoModal({
           <img
             src={posterUrl}
             alt="Property video preview"
-            className="h-full w-full object-cover transition-transform duration-500 ease-smooth group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-[900ms] ease-smooth group-hover:scale-[1.04]"
           />
         )}
-        <span className="absolute inset-0 flex items-center justify-center bg-djerba-dark/20 transition-colors group-hover:bg-djerba-dark/30">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-cream/95 text-djerba shadow-elevated">
-            <Play size={26} className="ml-1" fill="currentColor" />
+        <span className="absolute inset-0 flex items-center justify-center bg-ink/25 transition-colors duration-300 group-hover:bg-ink/35">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-cream/95 text-djerba shadow-elevated transition-transform duration-300 ease-smooth group-hover:scale-105">
+            <Play size={22} className="ml-0.5" fill="currentColor" />
           </span>
+        </span>
+        <span className="absolute bottom-3 left-3 rounded-md bg-ink/45 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-cream backdrop-blur-sm">
+          Film the house
         </span>
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-djerba-dark/85 backdrop-blur-md transition-opacity duration-300"
+          className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-ink/90 backdrop-blur-sm"
           onClick={() => setOpen(false)}
         >
           <button
             type="button"
             aria-label="Close video"
             onClick={() => setOpen(false)}
-            className="absolute right-6 top-6 text-cream/80 hover:text-cream"
+            className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-cream/25 text-cream/80 transition-colors hover:border-cream/60 hover:text-cream md:right-8 md:top-8"
           >
-            <X size={28} />
+            <X size={18} />
           </button>
 
           <div
-            className="w-[92vw] max-w-5xl scale-100 transition-transform duration-300 ease-smooth"
+            className="w-[92vw] max-w-5xl animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <video
-              ref={videoRef}
-              src={videoUrl}
-              controls
-              className="w-full rounded-lg shadow-elevated"
-            />
+            <video ref={videoRef} src={videoUrl} controls className="w-full rounded-lg shadow-elevated" />
           </div>
         </div>
       )}

@@ -11,7 +11,26 @@ export function uploadPropertyMedia(
     const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
 
     if (!cloudName || !uploadPreset) {
-      reject(new Error("Cloudinary is not configured. Check NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET in .env.local."));
+      // Local preview fallback: store the file under public/uploads.
+      if (kind === "images") {
+        const localForm = new FormData();
+        localForm.append("file", file);
+        fetch("/api/uploads", { method: "POST", body: localForm })
+          .then(async (response) => {
+            const data = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
+            if (!response.ok || !data.url) {
+              throw new Error(data.error || "Upload failed. Please try again.");
+            }
+            if (onProgress) onProgress(100);
+            resolve(data.url);
+          })
+          .catch((error: unknown) => {
+            reject(error instanceof Error ? error : new Error("Upload failed. Please try again."));
+          });
+        return;
+      }
+
+      reject(new Error("Video uploads need Cloudinary. Add NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET to .env.local."));
       return;
     }
 

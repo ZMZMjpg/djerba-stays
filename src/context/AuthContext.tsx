@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { User } from "firebase/auth";
 import { subscribeToAuthState } from "@/lib/auth";
+import { DEMO_EVENT, demoUser, hasDemoSession } from "@/lib/demo-auth";
 
 interface AuthContextValue {
   user: User | null;
@@ -25,11 +26,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Temporary demo session takes precedence over Firebase auth.
+    if (hasDemoSession()) {
+      setUser(demoUser());
+      setLoading(false);
+    }
+
+    const syncDemo = () => {
+      setUser(hasDemoSession() ? demoUser() : null);
+      setLoading(false);
+    };
+    window.addEventListener(DEMO_EVENT, syncDemo);
+
     const unsubscribe = subscribeToAuthState((nextUser) => {
+      if (hasDemoSession()) return;
       setUser(nextUser);
       setLoading(false);
     });
-    return unsubscribe;
+
+    return () => {
+      window.removeEventListener(DEMO_EVENT, syncDemo);
+      unsubscribe();
+    };
   }, []);
 
   return (

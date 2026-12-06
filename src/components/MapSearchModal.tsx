@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { X, LocateFixed } from "lucide-react";
+import { X, LocateFixed, MapPin } from "lucide-react";
 
 const LeafletMap = dynamic(() => import("./LeafletRadiusMap"), { ssr: false });
 
@@ -47,31 +47,52 @@ export default function MapSearchModal({ onClose }: { onClose: () => void }) {
   if (!mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="flex max-h-[85vh] w-[92vw] max-w-2xl flex-col overflow-hidden rounded-lg bg-cream shadow-elevated">
-        <div className="flex items-center justify-between border-b border-djerba/10 px-5 py-4">
-          <p className="font-serif text-lg text-ink">Search on map</p>
-          <button type="button" onClick={onClose} aria-label="Close map search" className="text-ink/60 hover:text-ink">
-            <X size={20} />
+    <div
+      className="fixed inset-0 z-[100] flex animate-fade-in items-center justify-center bg-ink/60 p-4 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="flex max-h-[90vh] w-full max-w-2xl animate-scale-in flex-col overflow-hidden rounded-xl bg-cream shadow-float"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-ink/[0.07] px-5 py-4">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ink/35">Search the island</p>
+            <p className="mt-1 font-serif text-lg text-ink">Search on map</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close map search"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/10 text-ink/50 transition-colors hover:border-ink/25 hover:text-ink"
+          >
+            <X size={17} />
           </button>
         </div>
 
-        <div className="h-[360px] w-full">
+        <div className="h-[320px] w-full md:h-[380px]">
           <LeafletMap center={center} radiusKm={radiusKm} onPick={handlePick} />
         </div>
 
-        <div className="space-y-4 px-5 py-4">
-          <p className="text-xs text-ink/60">Click anywhere on the map to set your search area, or use your current location.</p>
+        <div className="space-y-4 overflow-y-auto px-5 py-5">
+          <p className="flex items-start gap-2 text-[12.5px] leading-relaxed text-ink/55">
+            <MapPin size={14} className="mt-0.5 shrink-0 text-djerba/60" />
+            Click anywhere on the map to set your search area, or use your current location.
+          </p>
 
-          <button type="button" onClick={useMyLocation} className="flex items-center gap-2 text-sm font-medium text-ocean hover:underline">
-            <LocateFixed size={15} />
+          <button
+            type="button"
+            onClick={useMyLocation}
+            className="inline-flex items-center gap-2 text-[12px] font-semibold text-ocean transition-colors hover:text-ocean-dark"
+          >
+            <LocateFixed size={14} />
             Use my current location
           </button>
 
           <div>
-            <div className="flex items-center justify-between text-sm text-ink/70">
-              <span>Radius</span>
-              <span>{radiusKm} km</span>
+            <div className="flex items-center justify-between text-[12px] text-ink/60">
+              <span className="font-semibold uppercase tracking-[0.14em] text-ink/40">Radius</span>
+              <span className="font-medium text-ink">{radiusKm} km</span>
             </div>
             <input
               type="range"
@@ -79,11 +100,16 @@ export default function MapSearchModal({ onClose }: { onClose: () => void }) {
               max={50}
               value={radiusKm}
               onChange={(e) => setRadiusKm(Number(e.target.value))}
+              aria-label="Search radius in kilometres"
               className="mt-2 w-full accent-ocean"
             />
           </div>
 
-          <button type="button" onClick={apply} className="w-full rounded-md bg-ocean px-6 py-3 text-sm font-medium text-cream hover:bg-ocean-dark">
+          <button
+            type="button"
+            onClick={apply}
+            className="w-full rounded-md bg-ocean px-6 py-3.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-cream transition-colors duration-300 hover:bg-ocean-dark"
+          >
             Search this area
           </button>
         </div>

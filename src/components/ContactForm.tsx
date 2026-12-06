@@ -3,8 +3,11 @@
 import { useState } from "react";
 import { submitInquiry } from "@/lib/inquiries";
 import Button from "./Button";
+import { Check, AlertCircle } from "lucide-react";
+import { useLang } from "@/context/LanguageContext";
 
 export default function ContactForm() {
+  const { t } = useLang();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [form, setForm] = useState({
     name: "",
@@ -40,55 +43,86 @@ export default function ContactForm() {
 
   if (status === "success") {
     return (
-      <div className="rounded-lg border border-djerba/10 bg-sand/50 p-8 text-center">
-        <p className="font-serif text-xl text-ink">Message received.</p>
-        <p className="mt-2 text-sm text-ink/60">We&apos;ll get back to you soon.</p>
+      <div className="flex flex-col items-center rounded-lg bg-shell px-6 py-10 text-center">
+        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-djerba/10 text-djerba">
+          <Check size={19} />
+        </span>
+        <p className="mt-4 font-serif text-xl text-ink">{t("form.sentTitle")}</p>
+        <p className="mt-2 text-[13.5px] text-ink/55">{t("form.sentBody")}</p>
       </div>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label htmlFor="contact-name" className="field-label">
+            {t("form.name")}
+          </label>
+          <input
+            id="contact-name"
+            required
+            value={form.name}
+            onChange={(e) => update("name", e.target.value)}
+            placeholder={t("form.namePh")}
+            className="field"
+          />
+        </div>
+        <div>
+          <label htmlFor="contact-phone" className="field-label">
+            {t("form.phone")}
+          </label>
+          <input
+            id="contact-phone"
+            required
+            value={form.phone}
+            onChange={(e) => update("phone", e.target.value)}
+            placeholder={t("form.phonePh")}
+            className="field"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="contact-email" className="field-label">
+          {t("form.email")}{" "}
+          <span className="normal-case tracking-normal text-ink/35">{t("form.optional")}</span>
+        </label>
         <input
-          required
-          value={form.name}
-          onChange={(e) => update("name", e.target.value)}
-          placeholder="Full name"
-          className="rounded-md border border-djerba/15 bg-cream px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-djerba/40 focus:outline-none"
-        />
-        <input
-          required
-          value={form.phone}
-          onChange={(e) => update("phone", e.target.value)}
-          placeholder="Phone / WhatsApp"
-          className="rounded-md border border-djerba/15 bg-cream px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-djerba/40 focus:outline-none"
+          id="contact-email"
+          type="email"
+          value={form.email}
+          onChange={(e) => update("email", e.target.value)}
+          placeholder={t("form.emailPh")}
+          className="field"
         />
       </div>
 
-      <input
-        type="email"
-        value={form.email}
-        onChange={(e) => update("email", e.target.value)}
-        placeholder="Email (optional)"
-        className="w-full rounded-md border border-djerba/15 bg-cream px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-djerba/40 focus:outline-none"
-      />
-
-      <textarea
-        required
-        value={form.message}
-        onChange={(e) => update("message", e.target.value)}
-        placeholder="What can we help you with?"
-        rows={5}
-        className="w-full rounded-md border border-djerba/15 bg-cream px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:border-djerba/40 focus:outline-none"
-      />
+      <div>
+        <label htmlFor="contact-message" className="field-label">
+          {t("form.message")}
+        </label>
+        <textarea
+          id="contact-message"
+          required
+          value={form.message}
+          onChange={(e) => update("message", e.target.value)}
+          placeholder={t("form.msgPh")}
+          rows={5}
+          className="field resize-none"
+        />
+      </div>
 
       {status === "error" && (
-        <p className="text-sm text-terracotta">Your message couldn&apos;t be sent. Please try again in a moment.</p>
+        <p className="flex items-start gap-2 rounded-md bg-terracotta/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-terracotta">
+          <AlertCircle size={14} className="mt-0.5 shrink-0" />
+          {t("form.error")}
+        </p>
       )}
 
       <Button type="submit" variant="primary" className="w-full sm:w-auto">
-        {status === "submitting" ? "Sending..." : "Send message"}
+        {status === "submitting" ? t("form.sending") : t("form.send")}
       </Button>
     </form>
   );

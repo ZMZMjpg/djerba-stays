@@ -1,39 +1,54 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Image from "next/image";
+import Reveal from "@/components/Reveal";
+import { getSiteImagesForPage } from "@/lib/site-images.server";
+import { imageUrl } from "@/lib/site-images";
+import { getTranslator } from "@/lib/i18n-server";
 
 export const metadata = {
   title: "About",
-  description:
-    "Djerba Stays is a local team curating premium villas and stays across Djerba, Tunisia.",
+  description: "Djerba Stays is a local team curating premium villas and stays across Djerba, Tunisia.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [{ t }, images] = await Promise.all([getTranslator(), getSiteImagesForPage()]);
+  const photo = imageUrl(images, "about");
+
   return (
     <>
       <Header />
-      <main className="pt-32 pb-24">
-        <section className="container-page max-w-2xl">
-          <p className="hand-annotation">who we are</p>
-          <h1 className="mt-2 text-display-sm text-ink">About Djerba Stays</h1>
+      <main className="pb-24 pt-[96px] md:pt-[112px]">
+        <section className="container-page">
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-7">
+              <p className="hand-annotation">{t("about.script")}</p>
+              <h1 className="mt-2 max-w-lg text-display-md text-ink">{t("about.title")}</h1>
 
-          <div className="mt-8 space-y-5 text-base leading-relaxed text-ink/80">
-            <p>
-              Djerba Stays started with a simple idea: the island deserves a
-              better way to find a place to stay than scrolling through
-              generic listings that could belong anywhere.
-            </p>
-            <p>
-              We&apos;re a small local team based on Djerba. Every property on
-              this site is one we know personally — the owners, the
-              neighborhood, what the mornings actually feel like there.
-            </p>
-            <p>
-              Whether you&apos;re a Tunisian family looking for a summer house,
-              a couple wanting a quiet villa with a pool, or a group of
-              friends chasing warm evenings by the sea, we&apos;re here to help
-              you find the right stay — and to actually reply when you reach
-              out.
-            </p>
+              <div className="mt-9 max-w-xl space-y-6 border-t border-ink/10 pt-8 text-[15.5px] leading-[1.85] text-ink/75">
+                <p>{t("about.p1")}</p>
+                <p>{t("about.p2")}</p>
+                <p>{t("about.p3")}</p>
+              </div>
+            </div>
+
+            <Reveal className="lg:col-span-5">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-sand">
+                {photo ? (
+                  <Image
+                    src={photo}
+                    alt="Whitewashed rooftops and the sea in Djerba"
+                    fill
+                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    className="object-cover"
+                    priority
+                  />
+                ) : (
+                  <div className="tile-placeholder absolute inset-0" />
+                )}
+              </div>
+              <p className="mt-4 font-serif text-[14px] italic text-ink/45">{t("about.caption")}</p>
+            </Reveal>
           </div>
         </section>
       </main>

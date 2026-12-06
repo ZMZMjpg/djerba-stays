@@ -20,13 +20,13 @@ interface ButtonAsLink extends BaseProps {
 type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const variantClasses: Record<Variant, string> = {
-  primary: "bg-ocean text-cream hover:bg-ocean-dark",
+  primary: "bg-ocean text-cream hover:bg-ocean-dark shadow-[0_10px_24px_-14px_rgba(13,110,168,0.7)]",
   secondary: "bg-djerba text-cream hover:bg-djerba-dark",
-  outline: "border border-ocean/30 text-ocean hover:border-ocean hover:bg-ocean/5",
+  outline: "border border-ocean/25 text-ocean hover:border-ocean/60 hover:bg-ocean/[0.04]",
 };
 
 const baseClasses =
-  "inline-flex items-center justify-center rounded-md px-6 py-3 text-sm font-medium transition-colors duration-300 ease-smooth disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-md px-6 py-3 text-[13px] font-semibold tracking-[0.01em] transition-all duration-300 ease-smooth active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function Button(props: ButtonProps) {
   const { variant = "primary", children, className = "" } = props;

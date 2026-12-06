@@ -2,8 +2,13 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PropertyGrid from "@/components/PropertyGrid";
 import SearchBar from "@/components/SearchBar";
+import Reveal from "@/components/Reveal";
+import Link from "next/link";
+import { X } from "lucide-react";
 import { getPublishedProperties } from "@/lib/properties";
 import { distanceKm } from "@/lib/geo";
+import { getStayCategory } from "@/lib/categories";
+import { getTranslator } from "@/lib/i18n-server";
 
 export const metadata = {
   title: "All Stays",
@@ -16,6 +21,7 @@ interface StaysPageProps {
     bedrooms?: string;
     pool?: string;
     beach?: string;
+    category?: string;
     checkIn?: string;
     lat?: string;
     lng?: string;
@@ -25,13 +31,19 @@ interface StaysPageProps {
 
 export default async function StaysPage({ searchParams }: StaysPageProps) {
   const params = await searchParams;
-  const allProperties = await getPublishedProperties();
+  const [{ t }, allProperties] = await Promise.all([getTranslator(), getPublishedProperties()]);
 
   const lat = params.lat ? Number(params.lat) : null;
   const lng = params.lng ? Number(params.lng) : null;
   const radius = params.radius ? Number(params.radius) : null;
+  const category = getStayCategory(params.category);
+  const categoryLabel = category ? t("cat." + category.slug + ".label") : "";
+  const categoryDescription = category ? t("cat." + category.slug + ".desc") : "";
 
   const filtered = allProperties.filter((property) => {
+    if (category && !category.match(property)) {
+      return false;
+    }
     if (params.location && !property.location.toLowerCase().includes(params.location.toLowerCase())) {
       return false;
     }
@@ -57,22 +69,67 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
   return (
     <>
       <Header />
-      <main className="pt-32">
-        <section className="container-page">
-          <p className="hand-annotation">somewhere in Djerba</p>
-          <h1 className="mt-2 text-display-sm text-ink">All stays</h1>
+      <main className="pb-24">
+        <section className="border-b border-ink/[0.06] bg-shell pb-8 pt-[104px] md:pt-[120px]">
+          <div className="container-page">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="hand-annotation">{t("stays.script")}</p>
+                <h1 className="mt-2 text-display-sm text-ink">{category ? categoryLabel : t("stays.all")}</h1>
+                <p className="mt-3 max-w-lg text-[14.5px] leading-relaxed text-ink/60">
+                  {category ? categoryDescription : t("stays.allDesc")}
+                </p>
+              </div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/40">
+                {filtered.length} {filtered.length === 1 ? t("stays.countOne") : t("stays.countOther")}
+              </p>
+            </div>
 
-          <div className="mt-8">
-            <SearchBar />
+            <div className="mt-8">
+              <SearchBar />
+            </div>
+
+            {(category || params.location || lat !== null) && (
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                {category && (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-djerba/20 bg-white px-3 py-1.5 text-[11px] font-medium text-djerba">
+                    {categoryLabel}
+                    <Link href="/stays" aria-label={t("stays.clearFilter")} className="text-djerba/50 hover:text-djerba">
+                      <X size={12} />
+                    </Link>
+                  </span>
+                )}
+                {params.location && (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-djerba/20 bg-white px-3 py-1.5 text-[11px] font-medium text-djerba">
+                    {params.location}
+                    <Link href="/stays" aria-label={t("stays.clearFilter")} className="text-djerba/50 hover:text-djerba">
+                      <X size={12} />
+                    </Link>
+                  </span>
+                )}
+                {lat !== null && (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-djerba/20 bg-white px-3 py-1.5 text-[11px] font-medium text-djerba">
+                    {t("stays.within", { radius: radius ?? "" })}
+                    <Link href="/stays" aria-label={t("stays.clearFilter")} className="text-djerba/50 hover:text-djerba">
+                      <X size={12} />
+                    </Link>
+                  </span>
+                )}
+                <Link
+                  href="/stays"
+                  className="ml-1 text-[11px] font-medium text-ink/45 underline-offset-4 hover:underline"
+                >
+                  {t("stays.clearAll")}
+                </Link>
+              </div>
+            )}
           </div>
-
-          {lat !== null && (
-            <p className="mt-4 text-xs text-ink/50">Showing stays within {radius} km of your selected area.</p>
-          )}
         </section>
 
-        <section className="container-page py-16">
-          <PropertyGrid properties={filtered} emptyMessage="No results for the selected filters." />
+        <section className="container-page pt-12">
+          <Reveal>
+            <PropertyGrid properties={filtered} />
+          </Reveal>
         </section>
       </main>
       <Footer />

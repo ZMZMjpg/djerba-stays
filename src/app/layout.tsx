@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Serif_Display, Manrope, Caveat } from "next/font/google";
+import { LanguageProvider } from "@/context/LanguageContext";
+import { getLang } from "@/lib/i18n-server";
 import "./globals.css";
 
 const editorial = DM_Serif_Display({
@@ -43,14 +45,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const lang = await getLang();
+
   return (
-    <html lang="en" className={editorial.variable + " " + sans.variable + " " + hand.variable} suppressHydrationWarning>
-      <body className="font-sans">{children}</body>
+    <html
+      lang={lang}
+      className={editorial.variable + " " + sans.variable + " " + hand.variable}
+      suppressHydrationWarning
+    >
+      <body className="font-sans">
+        <LanguageProvider initialLang={lang}>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }

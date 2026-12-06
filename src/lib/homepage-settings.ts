@@ -1,8 +1,36 @@
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { db } from "./firebase";
-import type { HomepageSettings } from "./types";
+import { db, isPlaceholderFirebase } from "./firebase";
+import type { HomepageContent, HomepageSections, HomepageSettings } from "./types";
 
-const defaultSettings: HomepageSettings = {
+export const defaultSections: HomepageSections = {
+  promoCards: true,
+  categories: true,
+  photoBanner: true,
+  whyUs: true,
+  closing: true,
+};
+
+/**
+ * Empty strings mean "use the built-in translated copy", so the EN/FR switch
+ * keeps working until the owner writes their own wording.
+ */
+export const defaultContent: HomepageContent = {
+  heroEyebrow: "",
+  heroTitle: "",
+  heroSubtitle: "",
+  heroNote: "",
+  categoriesScript: "",
+  categoriesTitle: "",
+  whyScript: "",
+  whyTitle: "",
+  whySubtitle: "",
+  closingScript: "",
+  closingTitle: "",
+  closingSubtitle: "",
+  closingCta: "",
+};
+
+export const defaultSettings: HomepageSettings = {
   promoCards: [
     {
       title: "Villas with a pool",
@@ -29,33 +57,73 @@ const defaultSettings: HomepageSettings = {
   bannerImages: ["/photo2.jpg"],
   bannerHeadline: "Somewhere in Djerba",
   bannerSubtext: "A closer look at island life, one photo at a time.",
+  sections: defaultSections,
+  content: defaultContent,
 };
 
+type StoredSettings = Partial<HomepageSettings> & { bannerImage?: string };
+
+export function mergeHomepageSettings(data?: StoredSettings | null): HomepageSettings {
+  if (!data || typeof data !== "object") return defaultSettings;
+
+  let bannerImages = data.bannerImages;
+  if (!Array.isArray(bannerImages) || bannerImages.length === 0) {
+    bannerImages = data.bannerImage ? [data.bannerImage] : defaultSettings.bannerImages;
+  }
+
+  return {
+    promoCards:
+      Array.isArray(data.promoCards) && data.promoCards.length
+        ? data.promoCards
+        : defaultSettings.promoCards,
+    bannerImages,
+    bannerHeadline: data.bannerHeadline || defaultSettings.bannerHeadline,
+    bannerSubtext: data.bannerSubtext || defaultSettings.bannerSubtext,
+    sections: { ...defaultSections, ...(data.sections ?? {}) },
+    content: { ...defaultContent, ...(data.content ?? {}) },
+  };
+}
+
+async function readLocalSettings(): Promise<HomepageSettings> {
+  try {
+    const response = await fetch("/api/content", { cache: "no-store" });
+    if (!response.ok) return defaultSettings;
+    const data = (await response.json()) as { homepage?: StoredSettings };
+    return mergeHomepageSettings(data.homepage);
+  } catch {
+    return defaultSettings;
+  }
+}
+
 export async function getHomepageSettings(): Promise<HomepageSettings> {
+  if (isPlaceholderFirebase) {
+    // The local store is only reachable from the browser; server pages use
+    // getHomepageSettingsForPage() instead.
+    if (typeof window === "undefined") return defaultSettings;
+    return readLocalSettings();
+  }
+
   try {
     const ref = doc(db, "settings", "homepage");
     const snap = await getDoc(ref);
     if (!snap.exists()) return defaultSettings;
-
-    const data = snap.data() as Partial<HomepageSettings> & { bannerImage?: string };
-
-    let bannerImages = data.bannerImages;
-    if (!Array.isArray(bannerImages) || bannerImages.length === 0) {
-      bannerImages = data.bannerImage ? [data.bannerImage] : defaultSettings.bannerImages;
-    }
-
-    return {
-      promoCards: Array.isArray(data.promoCards) && data.promoCards.length ? data.promoCards : defaultSettings.promoCards,
-      bannerImages,
-      bannerHeadline: data.bannerHeadline || defaultSettings.bannerHeadline,
-      bannerSubtext: data.bannerSubtext || defaultSettings.bannerSubtext,
-    };
+    return mergeHomepageSettings(snap.data() as StoredSettings);
   } catch {
     return defaultSettings;
   }
 }
 
 export async function updateHomepageSettings(settings: HomepageSettings): Promise<void> {
+  if (isPlaceholderFirebase) {
+    const response = await fetch("/api/content", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ section: "homepage", value: settings }),
+    });
+    if (!response.ok) throw new Error("Could not save the homepage settings.");
+    return;
+  }
+
   const ref = doc(db, "settings", "homepage");
   await setDoc(ref, settings);
 }

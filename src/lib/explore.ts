@@ -11,7 +11,8 @@ import {
   orderBy,
   serverTimestamp,
 } from "firebase/firestore";
-import { db } from "./firebase";
+import { db, isPlaceholderFirebase } from "./firebase";
+import { withMillis } from "./firestore-normalize";
 import type { ExploreCategory } from "./types";
 
 const COLLECTION = "exploreCategories";
@@ -21,30 +22,54 @@ function slugify(value: string): string {
 }
 
 export async function getPublishedCategories(): Promise<ExploreCategory[]> {
-  const q = query(collection(db, COLLECTION), where("published", "==", true), orderBy("order", "asc"));
-  const snapshot = await getDocs(q);
-  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as ExploreCategory);
+  if (isPlaceholderFirebase) return [];
+  try {
+    const q = query(collection(db, COLLECTION), where("published", "==", true), orderBy("order", "asc"));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((d) => withMillis({ id: d.id, ...d.data() }) as unknown as ExploreCategory);
+  } catch (error) {
+    console.error("[explore] Could not read categories:", error);
+    return [];
+  }
 }
 
 export async function getCategoryBySlug(slug: string): Promise<ExploreCategory | null> {
-  const q = query(collection(db, COLLECTION), where("slug", "==", slug), where("published", "==", true));
-  const snapshot = await getDocs(q);
-  if (snapshot.empty) return null;
-  const docSnap = snapshot.docs[0];
-  return { id: docSnap.id, ...docSnap.data() } as ExploreCategory;
+  if (isPlaceholderFirebase) return null;
+  try {
+    const q = query(collection(db, COLLECTION), where("slug", "==", slug), where("published", "==", true));
+    const snapshot = await getDocs(q);
+    if (snapshot.empty) return null;
+    const docSnap = snapshot.docs[0];
+    return withMillis({ id: docSnap.id, ...docSnap.data() }) as unknown as ExploreCategory;
+  } catch (error) {
+    console.error("[explore] Could not read category " + slug + ":", error);
+    return null;
+  }
 }
 
 export async function getAllCategoriesForAdmin(): Promise<ExploreCategory[]> {
-  const q = query(collection(db, COLLECTION), orderBy("order", "asc"));
-  const snapshot = await getDocs(q);
-  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as ExploreCategory);
+  if (isPlaceholderFirebase) return [];
+  try {
+    const q = query(collection(db, COLLECTION), orderBy("order", "asc"));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((d) => withMillis({ id: d.id, ...d.data() }) as unknown as ExploreCategory);
+  } catch (error) {
+    console.error("[explore] Could not read all categories:", error);
+    return [];
+  }
 }
 
 export async function getCategoryById(id: string): Promise<ExploreCategory | null> {
-  const ref = doc(db, COLLECTION, id);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) return null;
-  return { id: snap.id, ...snap.data() } as ExploreCategory;
+  if (isPlaceholderFirebase) return null;
+  try {
+    const ref = doc(db, COLLECTION, id);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return null;
+    return withMillis({ id: snap.id, ...snap.data() }) as unknown as ExploreCategory;
+  } catch (error) {
+    console.error("[explore] Could not read category " + id + ":", error);
+    return null;
+  }
 }
 
 export type NewCategoryInput = Omit<ExploreCategory, "id" | "slug" | "createdAt" | "updatedAt"> & { slugSource: string };

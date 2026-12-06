@@ -1,4 +1,4 @@
-import { collection, doc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "firebase/firestore";
+import { collection, doc, updateDoc, deleteDoc, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "./firebase";
 import type { Property, PropertyStatus } from "./types";
 
@@ -35,6 +35,19 @@ export async function setPropertyAvailability(id: string, available: boolean): P
   const ref = doc(db, PROPERTIES_COLLECTION, id);
   await updateDoc(ref, {
     available,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function setPropertyRented(
+  id: string,
+  rented: boolean,
+  availableFrom?: string
+): Promise<void> {
+  const ref = doc(db, PROPERTIES_COLLECTION, id);
+  await updateDoc(ref, {
+    rented,
+    availableFrom: rented ? availableFrom || "" : "",
     updatedAt: serverTimestamp(),
   });
 }

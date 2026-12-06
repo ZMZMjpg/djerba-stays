@@ -31,7 +31,20 @@ try {
   firestoreInstance = getFirestore(app);
 }
 
+/**
+ * True while the app is running against the placeholder project used for local
+ * previews. Firestore cannot resolve against it, so data helpers return empty
+ * defaults instead of leaving pages stuck on loading states.
+ */
+export const isPlaceholderFirebase =
+  !firebaseConfig.apiKey ||
+  firebaseConfig.apiKey === "demo-key" ||
+  (firebaseConfig.projectId ?? "").startsWith("demo-");
+
 export const db: Firestore = firestoreInstance;
-export const auth: Auth = getAuth(app);
+
+// Skip Auth entirely while the project config is missing/placeholder, otherwise
+// getAuth() throws "auth/invalid-api-key" during server rendering.
+export const auth: Auth | null = isPlaceholderFirebase ? null : getAuth(app);
 export const storage: FirebaseStorage = getStorage(app);
 export default app;

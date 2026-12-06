@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Image from "next/image";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Images } from "lucide-react";
 
 export default function ImageGallery({
   images,
@@ -19,10 +19,7 @@ export default function ImageGallery({
     [images.length]
   );
   const showPrev = useCallback(
-    () =>
-      setOpenIndex((i) =>
-        i === null ? null : (i - 1 + images.length) % images.length
-      ),
+    () => setOpenIndex((i) => (i === null ? null : (i - 1 + images.length) % images.length)),
     [images.length]
   );
 
@@ -44,42 +41,71 @@ export default function ImageGallery({
     };
   }, [openIndex, close, showNext, showPrev]);
 
+  const visible = images.slice(0, 5);
+
   return (
     <>
-      <div className="grid grid-cols-4 gap-2">
-        {images.slice(0, 5).map((src, i) => (
+      <div
+        className={
+          visible.length === 1
+            ? ""
+            : "grid grid-cols-2 gap-2 md:h-[520px] md:grid-cols-4 md:grid-rows-2"
+        }
+      >
+        {visible.map((src, i) => (
           <button
-            key={src}
+            key={src + i}
             type="button"
             onClick={() => setOpenIndex(i)}
-            className={`relative overflow-hidden rounded-md bg-sand ${
-              i === 0 ? "col-span-4 row-span-2 aspect-[16/9]" : "aspect-square"
-            }`}
+            aria-label={`Open photo ${i + 1} of ${images.length}`}
+            className={
+              "group relative overflow-hidden rounded-md bg-sand " +
+              (i === 0
+                ? visible.length === 1
+                  ? "aspect-[16/9] w-full"
+                  : "col-span-2 h-[240px] sm:h-[320px] md:col-span-2 md:row-span-2 md:h-full"
+                : "h-[100px] sm:h-[130px] md:h-full")
+            }
           >
             <Image
               src={src}
               alt={`${propertyName} photo ${i + 1}`}
               fill
-              sizes="(min-width: 768px) 25vw, 50vw"
-              className="object-cover transition-transform duration-500 ease-smooth hover:scale-[1.03]"
+              sizes={i === 0 ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 50vw"}
+              priority={i === 0}
+              className="object-cover transition-transform duration-[900ms] ease-smooth group-hover:scale-[1.04]"
             />
+            {i === 0 && (
+              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md bg-cream/95 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink shadow-sm transition-colors duration-300 group-hover:bg-white">
+                <Images size={12} />
+                {images.length} photos
+              </span>
+            )}
           </button>
         ))}
       </div>
 
       {openIndex !== null && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-djerba-dark/90 backdrop-blur-sm animate-in fade-in duration-300"
+          className="fixed inset-0 z-50 flex animate-fade-in items-center justify-center bg-ink/90 backdrop-blur-sm"
           onClick={close}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${propertyName} photo gallery`}
         >
-          <button
-            type="button"
-            aria-label="Close gallery"
-            onClick={close}
-            className="absolute right-6 top-6 text-cream/80 hover:text-cream"
-          >
-            <X size={28} />
-          </button>
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 py-5 text-cream md:px-8">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cream/60">
+              {propertyName}
+            </p>
+            <button
+              type="button"
+              aria-label="Close gallery"
+              onClick={close}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-cream/25 text-cream/80 transition-colors hover:border-cream/60 hover:text-cream"
+            >
+              <X size={18} />
+            </button>
+          </div>
 
           <button
             type="button"
@@ -88,13 +114,13 @@ export default function ImageGallery({
               e.stopPropagation();
               showPrev();
             }}
-            className="absolute left-4 text-cream/70 hover:text-cream md:left-8"
+            className="absolute left-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-cream/25 text-cream/70 transition-colors hover:border-cream/60 hover:text-cream md:left-8"
           >
-            <ChevronLeft size={32} />
+            <ChevronLeft size={20} />
           </button>
 
           <div
-            className="relative h-[70vh] w-[90vw] max-w-4xl scale-100 transition-transform duration-300 ease-smooth"
+            className="relative h-[68vh] w-[88vw] max-w-5xl animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
             <Image
@@ -113,13 +139,13 @@ export default function ImageGallery({
               e.stopPropagation();
               showNext();
             }}
-            className="absolute right-4 text-cream/70 hover:text-cream md:right-8"
+            className="absolute right-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-cream/25 text-cream/70 transition-colors hover:border-cream/60 hover:text-cream md:right-8"
           >
-            <ChevronRight size={32} />
+            <ChevronRight size={20} />
           </button>
 
-          <p className="absolute bottom-6 text-sm text-cream/70">
-            {openIndex + 1} / {images.length}
+          <p className="absolute bottom-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-cream/60">
+            {String(openIndex + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
           </p>
         </div>
       )}
