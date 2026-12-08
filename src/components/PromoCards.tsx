@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import type { HomepagePromoCard } from "@/lib/types";
+import { safeHref } from "@/lib/validation";
 import Reveal from "./Reveal";
 
 export default function PromoCards({ cards }: { cards: HomepagePromoCard[] }) {
@@ -10,7 +11,7 @@ export default function PromoCards({ cards }: { cards: HomepagePromoCard[] }) {
       <div className="grid gap-10 sm:grid-cols-3 sm:gap-8">
         {cards.map((card, index) => (
           <Reveal key={card.title} delay={index * 90}>
-            <Link href={card.linkHref} className="group flex h-full flex-col">
+            <Link href={safeHref(card.linkHref)} className="group flex h-full flex-col">
               <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-sand">
                 <Image
                   src={card.image}

@@ -4,7 +4,11 @@ service firebase.storage {
   match /b/{bucket}/o {
 
     function isAdmin() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.email in [
+          'smsmggxd@gmail.com',
+          'mhmdzmzm451@gmail.com'
+        ];
     }
 
     function isImage() {

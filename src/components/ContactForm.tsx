@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { submitInquiry } from "@/lib/inquiries";
+import { LIMITS, ValidationError, type ValidationCode } from "@/lib/validation";
 import Button from "./Button";
 import { Check, AlertCircle } from "lucide-react";
 import { useLang } from "@/context/LanguageContext";
@@ -9,6 +10,9 @@ import { useLang } from "@/context/LanguageContext";
 export default function ContactForm() {
   const { t } = useLang();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [error, setError] = useState<ValidationCode | "generic" | "">("");
+  const honeypot = useRef<HTMLInputElement>(null);
+
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -17,12 +21,19 @@ export default function ContactForm() {
   });
 
   function update<K extends keyof typeof form>(key: K, value: string) {
+    setError("");
     setForm((f) => ({ ...f, [key]: value }));
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (honeypot.current?.value) {
+      setStatus("success");
+      return;
+    }
+
     setStatus("submitting");
+    setError("");
     try {
       await submitInquiry({
         propertyId: "general",
@@ -36,7 +47,8 @@ export default function ContactForm() {
         message: form.message,
       });
       setStatus("success");
-    } catch {
+    } catch (err) {
+      setError(err instanceof ValidationError ? err.code : "generic");
       setStatus("error");
     }
   }
@@ -54,7 +66,21 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      {/* Honeypot — visually hidden, never focusable. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label htmlFor="contact-company">Company</label>
+        <input
+          ref={honeypot}
+          id="contact-company"
+          name="company"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          defaultValue=""
+        />
+      </div>
+
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor="contact-name" className="field-label">
@@ -63,6 +89,8 @@ export default function ContactForm() {
           <input
             id="contact-name"
             required
+            maxLength={LIMITS.name}
+            autoComplete="name"
             value={form.name}
             onChange={(e) => update("name", e.target.value)}
             placeholder={t("form.namePh")}
@@ -76,6 +104,10 @@ export default function ContactForm() {
           <input
             id="contact-phone"
             required
+            type="tel"
+            inputMode="tel"
+            maxLength={LIMITS.phone}
+            autoComplete="tel"
             value={form.phone}
             onChange={(e) => update("phone", e.target.value)}
             placeholder={t("form.phonePh")}
@@ -92,6 +124,8 @@ export default function ContactForm() {
         <input
           id="contact-email"
           type="email"
+          maxLength={LIMITS.email}
+          autoComplete="email"
           value={form.email}
           onChange={(e) => update("email", e.target.value)}
           placeholder={t("form.emailPh")}
@@ -106,6 +140,7 @@ export default function ContactForm() {
         <textarea
           id="contact-message"
           required
+          maxLength={LIMITS.message}
           value={form.message}
           onChange={(e) => update("message", e.target.value)}
           placeholder={t("form.msgPh")}
@@ -115,13 +150,16 @@ export default function ContactForm() {
       </div>
 
       {status === "error" && (
-        <p className="flex items-start gap-2 rounded-md bg-terracotta/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-terracotta">
+        <p
+          role="alert"
+          className="flex items-start gap-2 rounded-md bg-terracotta/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-terracotta"
+        >
           <AlertCircle size={14} className="mt-0.5 shrink-0" />
-          {t("form.error")}
+          {error && error !== "generic" ? t(`inquiry.err.${error}`) : t("form.error")}
         </p>
       )}
 
-      <Button type="submit" variant="primary" className="w-full sm:w-auto">
+      <Button type="submit" variant="primary" className="w-full sm:w-auto" disabled={status === "submitting"}>
         {status === "submitting" ? t("form.sending") : t("form.send")}
       </Button>
     </form>

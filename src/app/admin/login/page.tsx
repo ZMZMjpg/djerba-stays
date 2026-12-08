@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "@/lib/auth";
 import { demoLoginEnabled } from "@/lib/demo-auth";
+import { LIMITS } from "@/lib/validation";
 import Button from "@/components/Button";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -20,10 +21,19 @@ export default function AdminLoginPage() {
     setError("");
     setLoading(true);
     try {
-      await signIn(email, password);
+      await signIn(email.trim(), password);
       router.push("/admin");
     } catch (err) {
-      setError("Incorrect email or password.");
+      const code = (err as { code?: string } | null)?.code ?? "";
+      if (code.includes("too-many-requests")) {
+        setError("Too many attempts. Wait a few minutes and try again.");
+      } else if (code.includes("user-disabled")) {
+        setError("This account has been disabled. Contact the site owner.");
+      } else if (code.includes("network")) {
+        setError("Network problem. Check your connection and try again.");
+      } else {
+        setError("Incorrect email or password.");
+      }
     } finally {
       setLoading(false);
     }
@@ -72,6 +82,7 @@ export default function AdminLoginPage() {
                 type="email"
                 required
                 autoComplete="email"
+                maxLength={LIMITS.email}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@djerbastays.com"
@@ -88,6 +99,7 @@ export default function AdminLoginPage() {
                 type="password"
                 required
                 autoComplete="current-password"
+                maxLength={LIMITS.password}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"

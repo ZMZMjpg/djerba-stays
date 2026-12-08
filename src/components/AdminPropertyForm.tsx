@@ -139,6 +139,35 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
       return;
     }
 
+    const priceValue = Number(price);
+    const guestsValue = Number(guests);
+    const bedroomsValue = Number(bedrooms);
+    const bathroomsValue = Number(bathrooms);
+    if (!name.trim() || !location.trim() || !shortDescription.trim() || !description.trim()) {
+      setError("Please fill in the name, location and both descriptions.");
+      return;
+    }
+    if (!Number.isFinite(priceValue) || priceValue <= 0 || priceValue > 1_000_000) {
+      setError("Price must be a number between 1 and 1,000,000 TND.");
+      return;
+    }
+    if (!Number.isInteger(guestsValue) || guestsValue < 1 || guestsValue > 30) {
+      setError("Guests must be a whole number between 1 and 30.");
+      return;
+    }
+    if (!Number.isInteger(bedroomsValue) || bedroomsValue < 1 || bedroomsValue > 30) {
+      setError("Bedrooms must be a whole number between 1 and 30.");
+      return;
+    }
+    if (!Number.isInteger(bathroomsValue) || bathroomsValue < 1 || bathroomsValue > 30) {
+      setError("Bathrooms must be a whole number between 1 and 30.");
+      return;
+    }
+    if (rented && availableFrom && !/^\d{4}-\d{2}-\d{2}$/.test(availableFrom)) {
+      setError("Please pick a valid date for when the house is free again.");
+      return;
+    }
+
     setSaving(true);
 
     const payload = {
@@ -147,12 +176,12 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
       location,
       latitude: latitude ? Number(latitude) : undefined,
       longitude: longitude ? Number(longitude) : undefined,
-      description,
-      shortDescription,
-      price: Number(price) || 0,
-      guests: Number(guests) || 1,
-      bedrooms: Number(bedrooms) || 1,
-      bathrooms: Number(bathrooms) || 1,
+      description: description.trim(),
+      shortDescription: shortDescription.trim(),
+      price: priceValue,
+      guests: guestsValue,
+      bedrooms: bedroomsValue,
+      bathrooms: bathroomsValue,
       propertyType,
       amenities,
       media: { coverImage, images, videos },
@@ -195,6 +224,7 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
             <input
               id="prop-name"
               required
+              maxLength={80}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Dar Nour"
@@ -208,6 +238,7 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
             <input
               id="prop-location"
               required
+              maxLength={80}
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="Midoun, Djerba"
@@ -273,6 +304,9 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
                 id="prop-price"
                 required
                 type="number"
+                min={1}
+                max={1000000}
+                step={1}
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="450"
@@ -291,6 +325,9 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
               id="prop-guests"
               required
               type="number"
+              min={1}
+              max={30}
+              step={1}
               value={guests}
               onChange={(e) => setGuests(e.target.value)}
               placeholder="6"
@@ -305,6 +342,9 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
               id="prop-bedrooms"
               required
               type="number"
+              min={1}
+              max={30}
+              step={1}
               value={bedrooms}
               onChange={(e) => setBedrooms(e.target.value)}
               placeholder="3"
@@ -319,6 +359,9 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
               id="prop-bathrooms"
               required
               type="number"
+              min={1}
+              max={30}
+              step={1}
               value={bathrooms}
               onChange={(e) => setBathrooms(e.target.value)}
               placeholder="2"
@@ -370,9 +413,10 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
             Short description
           </label>
           <input
-            id="prop-short"
-            required
-            value={shortDescription}
+                          id="prop-short"
+              required
+              maxLength={160}
+              value={shortDescription}
             onChange={(e) => setShortDescription(e.target.value)}
             placeholder="A quiet whitewashed villa with a pool, minutes from the beach."
             className="field"
@@ -385,6 +429,7 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
           <textarea
             id="prop-description"
             required
+            maxLength={4000}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Tell guests about the house, the garden, the mornings..."

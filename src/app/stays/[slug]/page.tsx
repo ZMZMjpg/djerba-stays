@@ -191,7 +191,12 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
               </div>
 
               <div className="rounded-lg border border-ink/[0.08] bg-shell p-6">
-                <InquiryForm propertyId={property.id} propertyName={property.name} />
+                <InquiryForm
+                  propertyId={property.id}
+                  propertyName={property.name}
+                  maxGuests={property.guests}
+                  earliestCheckIn={isRented ? property.availableFrom : undefined}
+                />
               </div>
             </div>
           </aside>

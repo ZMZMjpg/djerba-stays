@@ -33,9 +33,16 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
   const params = await searchParams;
   const [{ t }, allProperties] = await Promise.all([getTranslator(), getPublishedProperties()]);
 
-  const lat = params.lat ? Number(params.lat) : null;
-  const lng = params.lng ? Number(params.lng) : null;
-  const radius = params.radius ? Number(params.radius) : null;
+  // Ignore malformed map filters instead of letting NaN hide every result.
+  const latRaw = Number(params.lat);
+  const lngRaw = Number(params.lng);
+  const radiusRaw = Number(params.radius);
+  const lat = Number.isFinite(latRaw) && latRaw >= -90 && latRaw <= 90 ? latRaw : null;
+  const lng = Number.isFinite(lngRaw) && lngRaw >= -180 && lngRaw <= 180 ? lngRaw : null;
+  const radius =
+    Number.isFinite(radiusRaw) && radiusRaw > 0 && radiusRaw <= 500 ? radiusRaw : null;
+  const minBedrooms = Number(params.bedrooms);
+  const bedroomFilter = Number.isFinite(minBedrooms) && minBedrooms > 0 ? minBedrooms : null;
   const category = getStayCategory(params.category);
   const categoryLabel = category ? t("cat." + category.slug + ".label") : "";
   const categoryDescription = category ? t("cat." + category.slug + ".desc") : "";
@@ -47,7 +54,7 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
     if (params.location && !property.location.toLowerCase().includes(params.location.toLowerCase())) {
       return false;
     }
-    if (params.bedrooms && property.bedrooms < Number(params.bedrooms)) {
+    if (bedroomFilter !== null && property.bedrooms < bedroomFilter) {
       return false;
     }
     if (params.pool === "yes" && !property.amenities.includes("pool")) {

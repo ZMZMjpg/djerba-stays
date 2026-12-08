@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { submitInquiry } from "@/lib/inquiries";
+import {
+  LIMITS,
+  ValidationError,
+  addDaysIso,
+  todayIso,
+  type ValidationCode,
+} from "@/lib/validation";
 import Button from "./Button";
 import { Check, AlertCircle } from "lucide-react";
 import { useLang } from "@/context/LanguageContext";
@@ -9,29 +16,69 @@ import { useLang } from "@/context/LanguageContext";
 export default function InquiryForm({
   propertyId,
   propertyName,
+  maxGuests = LIMITS.guests,
+  earliestCheckIn,
 }: {
   propertyId: string;
   propertyName: string;
+  maxGuests?: number;
+  earliestCheckIn?: string;
 }) {
   const { t } = useLang();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [error, setError] = useState<ValidationCode | "generic" | "">("");
+  const [today, setToday] = useState("");
+  const honeypot = useRef<HTMLInputElement>(null);
+
   const [form, setForm] = useState({
     name: "",
     phone: "",
     email: "",
     checkIn: "",
     checkOut: "",
-    guests: "",
+    guests: "1",
     message: "",
   });
 
+  // Date limits are computed on the client so they always match the visitor's clock.
+  useEffect(() => {
+    setToday(todayIso());
+  }, []);
+
+  const earliest = useMemo(() => {
+    if (!today) return earliestCheckIn || "";
+    if (earliestCheckIn && earliestCheckIn > today) return earliestCheckIn;
+    return today;
+  }, [today, earliestCheckIn]);
+
+  const earliestCheckOut = form.checkIn && form.checkIn >= earliest
+    ? addDaysIso(form.checkIn, 1)
+    : earliest
+      ? addDaysIso(earliest, 1)
+      : "";
+
   function update<K extends keyof typeof form>(key: K, value: string) {
-    setForm((f) => ({ ...f, [key]: value }));
+    setError("");
+    setForm((current) => {
+      const next = { ...current, [key]: value };
+      // Keep check-out after check-in when the arrival date moves forward.
+      if (key === "checkIn" && value && next.checkOut && next.checkOut <= value) {
+        next.checkOut = addDaysIso(value, 1);
+      }
+      return next;
+    });
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // Hidden field: only automated form fillers touch it.
+    if (honeypot.current?.value) {
+      setStatus("success");
+      return;
+    }
+
     setStatus("submitting");
+    setError("");
     try {
       await submitInquiry({
         propertyId,
@@ -43,9 +90,12 @@ export default function InquiryForm({
         checkOut: form.checkOut,
         guests: Number(form.guests) || 1,
         message: form.message,
+        maxGuests,
+        earliestCheckIn,
       });
       setStatus("success");
-    } catch {
+    } catch (err) {
+      setError(err instanceof ValidationError ? err.code : "generic");
       setStatus("error");
     }
   }
@@ -65,10 +115,24 @@ export default function InquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <div>
         <p className="font-serif text-[22px] leading-tight text-ink">{t("inquiry.title")}</p>
         <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink/55">{t("inquiry.sub")}</p>
+      </div>
+
+      {/* Honeypot — visually hidden, never focusable. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label htmlFor="inq-company">Company</label>
+        <input
+          ref={honeypot}
+          id="inq-company"
+          name="company"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          defaultValue=""
+        />
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -79,6 +143,8 @@ export default function InquiryForm({
           <input
             id="inq-name"
             required
+            maxLength={LIMITS.name}
+            autoComplete="name"
             value={form.name}
             onChange={(e) => update("name", e.target.value)}
             placeholder={t("inquiry.namePh")}
@@ -92,6 +158,10 @@ export default function InquiryForm({
           <input
             id="inq-phone"
             required
+            type="tel"
+            inputMode="tel"
+            maxLength={LIMITS.phone}
+            autoComplete="tel"
             value={form.phone}
             onChange={(e) => update("phone", e.target.value)}
             placeholder="+216 ..."
@@ -108,6 +178,8 @@ export default function InquiryForm({
         <input
           id="inq-email"
           type="email"
+          maxLength={LIMITS.email}
+          autoComplete="email"
           value={form.email}
           onChange={(e) => update("email", e.target.value)}
           placeholder={t("inquiry.emailPh")}
@@ -124,6 +196,7 @@ export default function InquiryForm({
             id="inq-in"
             type="date"
             required
+            min={earliest || undefined}
             value={form.checkIn}
             onChange={(e) => update("checkIn", e.target.value)}
             className="field"
@@ -137,6 +210,7 @@ export default function InquiryForm({
             id="inq-out"
             type="date"
             required
+            min={earliestCheckOut || undefined}
             value={form.checkOut}
             onChange={(e) => update("checkOut", e.target.value)}
             className="field"
@@ -152,6 +226,8 @@ export default function InquiryForm({
           id="inq-guests"
           type="number"
           min={1}
+          max={maxGuests}
+          step={1}
           required
           value={form.guests}
           onChange={(e) => update("guests", e.target.value)}
@@ -166,6 +242,7 @@ export default function InquiryForm({
         </label>
         <textarea
           id="inq-message"
+          maxLength={LIMITS.message}
           value={form.message}
           onChange={(e) => update("message", e.target.value)}
           placeholder={t("inquiry.msgPh")}
@@ -175,13 +252,16 @@ export default function InquiryForm({
       </div>
 
       {status === "error" && (
-        <p className="flex items-start gap-2 rounded-md bg-terracotta/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-terracotta">
+        <p
+          role="alert"
+          className="flex items-start gap-2 rounded-md bg-terracotta/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-terracotta"
+        >
           <AlertCircle size={14} className="mt-0.5 shrink-0" />
-          {t("inquiry.error")}
+          {error && error !== "generic" ? t(`inquiry.err.${error}`) : t("inquiry.error")}
         </p>
       )}
 
-      <Button type="submit" variant="primary" className="w-full">
+      <Button type="submit" variant="primary" className="w-full" disabled={status === "submitting"}>
         {status === "submitting" ? t("inquiry.sending") : t("inquiry.send")}
       </Button>
     </form>

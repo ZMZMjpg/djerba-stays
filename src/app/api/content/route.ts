@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isPlaceholderFirebase } from "@/lib/firebase";
 import { readLocalContent, writeLocalContent } from "@/lib/local-content";
+import { isSameOrigin } from "@/lib/same-origin";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,9 @@ export async function GET() {
 
 export async function POST(request: Request) {
   if (!allowed()) return NextResponse.json({ error: "Not available" }, { status: 404 });
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   try {
     const body = (await request.json()) as {

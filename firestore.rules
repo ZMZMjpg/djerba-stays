@@ -3,8 +3,16 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Public visitors never sign in, so "signed in" alone is not admin:
+    // anyone able to create an account in Firebase Authentication would
+    // otherwise read every message and edit every house. Only these
+    // accounts are treated as staff. Add or remove emails here.
     function isAdmin() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.email in [
+          'smsmggxd@gmail.com',
+          'mhmdzmzm451@gmail.com'
+        ];
     }
 
     match /properties/{propertyId} {
@@ -12,14 +20,32 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // Anyone may send an inquiry, but only a well-formed one.
     match /inquiries/{inquiryId} {
-      allow create: if request.resource.data.status == 'new'
-                    && request.resource.data.propertyId is string
-                    && request.resource.data.name is string
-                    && request.resource.data.phone is string;
+      function isValidInquiry() {
+        let d = request.resource.data;
+        return d.keys().hasOnly([
+            'propertyId', 'propertyName', 'name', 'phone', 'email',
+            'checkIn', 'checkOut', 'guests', 'message', 'status', 'createdAt'
+          ])
+          && d.status == 'new'
+          && d.createdAt == request.time
+          && d.propertyId is string && d.propertyId.size() > 0 && d.propertyId.size() <= 128
+          && d.propertyName is string && d.propertyName.size() > 0 && d.propertyName.size() <= 120
+          && d.name is string && d.name.size() >= 2 && d.name.size() <= 80
+          && d.phone is string && d.phone.size() >= 6 && d.phone.size() <= 32
+          && d.email is string && d.email.size() <= 254
+          && d.checkIn is string && d.checkIn.size() <= 10
+          && d.checkOut is string && d.checkOut.size() <= 10
+          && d.guests is int && d.guests >= 0 && d.guests <= 30
+          && d.message is string && d.message.size() <= 2000;
+      }
+
+      allow create: if isValidInquiry();
       allow read, update, delete: if isAdmin();
     }
 
+    // Homepage copy and image slots are public to read, staff only to change.
     match /settings/{settingId} {
       allow read: if true;
       allow write: if isAdmin();
@@ -28,6 +54,11 @@ service cloud.firestore {
     match /exploreCategories/{categoryId} {
       allow read: if resource.data.published == true || isAdmin();
       allow create, update, delete: if isAdmin();
+    }
+
+    // Everything not listed above stays closed.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

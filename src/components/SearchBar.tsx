@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MapPin, BedDouble, Waves, Search, Map as MapIcon, CalendarDays } from "lucide-react";
 import MapSearchModal from "./MapSearchModal";
 import { useLang } from "@/context/LanguageContext";
+import { todayIso } from "@/lib/validation";
 
 export default function SearchBar() {
   const router = useRouter();
@@ -14,6 +15,11 @@ export default function SearchBar() {
   const [bedrooms, setBedrooms] = useState("");
   const [pool, setPool] = useState("");
   const [mapOpen, setMapOpen] = useState(false);
+  const [today, setToday] = useState("");
+
+  useEffect(() => {
+    setToday(todayIso());
+  }, []);
 
   const bedroomOptions = [
     { value: "", label: t("search.anySize") },
@@ -72,6 +78,7 @@ export default function SearchBar() {
               <input
                 id="search-date"
                 type="date"
+                min={today || undefined}
                 value={checkIn}
                 onChange={(e) => setCheckIn(e.target.value)}
                 className="w-full bg-transparent text-sm text-ink focus:outline-none"
