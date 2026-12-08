@@ -31,6 +31,23 @@ import type { StayCategory } from "@/lib/types";
 
 type Draft = StayCategory & { saving?: boolean; isNew?: boolean };
 
+/**
+ * Firestore's own message for an undeployed ruleset is just "Missing or
+ * insufficient permissions", which is not actionable for the owner.
+ */
+function describeError(error: unknown, fallback: string): string {
+  if (error && typeof error === "object" && "code" in error) {
+    const code = (error as { code?: string }).code;
+    if (code === "permission-denied") {
+      return "Firestore refused this change. Publish the updated security rules (npx firebase-tools deploy --only firestore:rules --project djerba-stays), then try again.";
+    }
+    if (code === "unavailable" || code === "failed-precondition") {
+      return "Could not reach the database. Check your connection and try again.";
+    }
+  }
+  return error instanceof Error ? error.message : fallback;
+}
+
 function toInput(draft: Draft, slug: string, order: number): StayCategoryInput {
   return {
     slug,
@@ -136,7 +153,7 @@ export default function AdminCategoriesPage() {
       await load();
       setNotice("Category saved.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save this category. Please try again.");
+      setError(describeError(err, "Could not save this category. Please try again."));
       setDrafts((prev) => prev.map((entry) => (entry.id === draft.id ? { ...entry, saving: false } : entry)));
     }
   }
@@ -151,7 +168,7 @@ export default function AdminCategoriesPage() {
       setDrafts((prev) => prev.filter((entry) => entry.id !== draft.id).map((entry, i) => ({ ...entry, order: i })));
       setNotice("Category removed.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not delete this category. Please try again.");
+      setError(describeError(err, "Could not delete this category. Please try again."));
     }
   }
 
@@ -165,7 +182,7 @@ export default function AdminCategoriesPage() {
       await load();
       setNotice("Starter categories stored. You can edit them from here.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not store the starter categories.");
+      setError(describeError(err, "Could not store the starter categories."));
     } finally {
       setSeeding(false);
     }
@@ -179,7 +196,7 @@ export default function AdminCategoriesPage() {
       const url = await uploadPropertyMedia("homepage", "images", file);
       updateDraft(draft.id, { image: url });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
+      setError(describeError(err, "Upload failed. Please try again."));
     } finally {
       setUploadingId(null);
     }

@@ -1,6 +1,11 @@
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db, isPlaceholderFirebase } from "./firebase";
-import type { HomepageContent, HomepageSections, HomepageSettings } from "./types";
+import type {
+  HomepageContent,
+  HomepageSectionKey,
+  HomepageSections,
+  HomepageSettings,
+} from "./types";
 
 export const defaultSections: HomepageSections = {
   promoCards: true,
@@ -9,6 +14,27 @@ export const defaultSections: HomepageSections = {
   whyUs: true,
   closing: true,
 };
+
+/** The order used until the owner rearranges the homepage in the admin. */
+export const defaultSectionOrder: HomepageSectionKey[] = [
+  "promoCards",
+  "categories",
+  "photoBanner",
+  "whyUs",
+  "closing",
+];
+
+/** Keeps only known sections, removes duplicates, and appends anything newly added. */
+function mergeSectionOrder(value: unknown): HomepageSectionKey[] {
+  const stored = Array.isArray(value)
+    ? value.filter(
+        (key): key is HomepageSectionKey =>
+          typeof key === "string" && (defaultSectionOrder as string[]).includes(key)
+      )
+    : [];
+  const unique = Array.from(new Set(stored));
+  return [...unique, ...defaultSectionOrder.filter((key) => !unique.includes(key))];
+}
 
 /**
  * Empty strings mean "use the built-in translated copy", so the EN/FR switch
@@ -31,6 +57,7 @@ export const defaultContent: HomepageContent = {
 };
 
 export const defaultSettings: HomepageSettings = {
+  sectionOrder: defaultSectionOrder,
   categoriesShape: "compact",
   promoCards: [
     {
@@ -73,6 +100,7 @@ export function mergeHomepageSettings(data?: StoredSettings | null): HomepageSet
   }
 
   return {
+    sectionOrder: mergeSectionOrder((data as { sectionOrder?: unknown }).sectionOrder),
     categoriesShape: data.categoriesShape === "large" ? "large" : "compact",
     promoCards:
       Array.isArray(data.promoCards) && data.promoCards.length

@@ -67,7 +67,7 @@ export default function AdminSiteImagesPage() {
           <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-ink/35">Public website</p>
           <h1 className="mt-2 font-serif text-[30px] leading-none text-ink">Site images</h1>
           <p className="mt-2 max-w-md text-[13px] leading-relaxed text-ink/50">
-            Replace any photograph on the public site. Upload a file (Cloudinary) or paste an image URL.
+            Replace any photograph on the public site. Upload a photo or paste an image URL.
             Promo cards and the photo slider are edited on the{" "}
             <Link href="/admin/homepage" className="text-djerba underline-offset-2 hover:underline">
               Homepage
@@ -179,7 +179,7 @@ export default function AdminSiteImagesPage() {
 
         <p className="flex items-center gap-2 px-1 text-[11px] text-ink/40">
           <ExternalLink size={12} />
-          Clearing a category tile leaves a blue placeholder until you add your own photo.
+          Uploads are resized and stored with the site data, so no separate storage plan is needed.
         </p>
       </div>
     </div>

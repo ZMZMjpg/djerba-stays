@@ -3,10 +3,24 @@
 import { useEffect, useId, useState } from "react";
 import { getHomepageSettings, updateHomepageSettings } from "@/lib/homepage-settings";
 import { uploadPropertyMedia } from "@/lib/storage-upload";
-import type { HomepageContent, HomepageSections, HomepageSettings } from "@/lib/types";
+import type {
+  HomepageContent,
+  HomepageSectionKey,
+  HomepageSections,
+  HomepageSettings,
+} from "@/lib/types";
 import Image from "next/image";
 import Link from "next/link";
-import { Upload, X, Check, ImagePlus, AlertCircle, ArrowUpRight } from "lucide-react";
+import {
+  Upload,
+  X,
+  Check,
+  ImagePlus,
+  AlertCircle,
+  ArrowUpRight,
+  ArrowUp,
+  ArrowDown,
+} from "lucide-react";
 
 function Field({
   label,
@@ -72,13 +86,13 @@ function Panel({
   );
 }
 
-const sectionLabels: { key: keyof HomepageSections; label: string; hint: string }[] = [
-  { key: "promoCards", label: "Promo cards", hint: "The three cards under the hero." },
-  { key: "categories", label: "Category tiles", hint: "“Browse by category” grid." },
-  { key: "photoBanner", label: "Photo slider", hint: "Full-width rotating photo band." },
-  { key: "whyUs", label: "Why us", hint: "“A local team, not a booking algorithm.”" },
-  { key: "closing", label: "Closing band", hint: "The final call to action." },
-];
+const sectionCatalogue: Record<HomepageSectionKey, { label: string; hint: string }> = {
+  promoCards: { label: "Promo cards", hint: "The three cards under the hero." },
+  categories: { label: "Category tiles", hint: "“Browse by category” grid." },
+  photoBanner: { label: "Photo slider", hint: "Full-width rotating photo band." },
+  whyUs: { label: "Why us", hint: "“A local team, not a booking algorithm.”" },
+  closing: { label: "Closing band", hint: "The final call to action." },
+};
 
 export default function AdminHomepagePage() {
   const [settings, setSettings] = useState<HomepageSettings | null>(null);
@@ -126,6 +140,16 @@ export default function AdminHomepagePage() {
     });
   }
 
+  function moveSection(key: HomepageSectionKey, direction: -1 | 1) {
+    if (!settings) return;
+    const order = [...settings.sectionOrder];
+    const index = order.indexOf(key);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= order.length) return;
+    [order[index], order[target]] = [order[target], order[index]];
+    touch({ ...settings, sectionOrder: order });
+  }
+
   async function handleCardImageUpload(index: number, file: File) {
     const key = "card-" + index;
     setUploadingKey(key);
@@ -167,7 +191,14 @@ export default function AdminHomepagePage() {
       await updateHomepageSettings(settings);
       setSaved(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save. Please try again.");
+      const code = err && typeof err === "object" && "code" in err ? (err as { code?: string }).code : undefined;
+      setError(
+        code === "permission-denied"
+          ? "Firestore refused the save. Publish the updated security rules (npx firebase-tools deploy --only firestore:rules --project djerba-stays), then try again."
+          : err instanceof Error
+            ? err.message
+            : "Could not save. Please try again."
+      );
     } finally {
       setSaving(false);
     }
@@ -205,36 +236,63 @@ export default function AdminHomepagePage() {
 
       <div className="mt-6 space-y-4">
         <Panel
-          title="Section visibility"
-          description="Turn a whole block off to remove it from the homepage. Nothing is deleted — switch it back on any time."
+          title="Sections & order"
+          description="Untick a block to take it off the homepage, and use the arrows to set the top-to-bottom order below the hero."
         >
-          <div className="grid gap-2 sm:grid-cols-2">
-            {sectionLabels.map(({ key, label, hint }) => {
+          <ol className="space-y-2">
+            {settings.sectionOrder.map((key, index) => {
+              const meta = sectionCatalogue[key];
               const visible = settings.sections[key];
               return (
-                <label
+                <li
                   key={key}
                   className={
-                    "flex cursor-pointer items-start gap-3 rounded-md border px-3.5 py-3 transition-colors " +
+                    "flex items-center gap-3 rounded-md border px-3 py-2.5 transition-colors " +
                     (visible ? "border-djerba/25 bg-shell/60" : "border-ink/[0.08] bg-white")
                   }
                 >
-                  <input
-                    type="checkbox"
-                    checked={visible}
-                    onChange={() => toggleSection(key)}
-                    className="mt-0.5 h-4 w-4 accent-ocean"
-                  />
-                  <span>
-                    <span className="block text-[12.5px] font-medium text-ink">{label}</span>
-                    <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink/45">{hint}</span>
+                  <span className="w-5 shrink-0 text-[10.5px] font-semibold tabular-nums text-ink/35">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                </label>
+                  <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={visible}
+                      onChange={() => toggleSection(key)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-ocean"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-[12.5px] font-medium text-ink">{meta.label}</span>
+                      <span className="mt-0.5 block text-[10.5px] leading-relaxed text-ink/45">{meta.hint}</span>
+                    </span>
+                  </label>
+                  <span className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => moveSection(key, -1)}
+                      disabled={index === 0}
+                      aria-label={"Move " + meta.label + " up"}
+                      className="flex h-8 w-8 items-center justify-center rounded-md border border-ink/10 text-ink/50 transition-colors hover:border-djerba/30 hover:text-djerba disabled:cursor-not-allowed disabled:opacity-30"
+                    >
+                      <ArrowUp size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveSection(key, 1)}
+                      disabled={index === settings.sectionOrder.length - 1}
+                      aria-label={"Move " + meta.label + " down"}
+                      className="flex h-8 w-8 items-center justify-center rounded-md border border-ink/10 text-ink/50 transition-colors hover:border-djerba/30 hover:text-djerba disabled:cursor-not-allowed disabled:opacity-30"
+                    >
+                      <ArrowDown size={13} />
+                    </button>
+                  </span>
+                </li>
               );
             })}
-          </div>
-          <p className="mt-3 text-[10.5px] text-ink/40">
-            The hero is always shown. Empty text fields fall back to the built-in English/French copy.
+          </ol>
+          <p className="mt-3 text-[10.5px] leading-relaxed text-ink/40">
+            The hero is always first. Press Save changes to publish the new order. Empty text fields fall back to the
+            built-in English/French copy.
           </p>
         </Panel>
 

@@ -108,6 +108,9 @@ export interface HomepageSections {
   closing: boolean;
 }
 
+/** Every block below the hero, in the order the admin chooses. */
+export type HomepageSectionKey = keyof HomepageSections;
+
 /**
  * Copy overrides. An empty string means "use the built-in translated copy",
  * so the English/French switch keeps working until the owner writes their own.
@@ -129,6 +132,8 @@ export interface HomepageContent {
 }
 
 export interface HomepageSettings {
+  /** Top-to-bottom order of the blocks below the hero. */
+  sectionOrder: HomepageSectionKey[];
   categoriesShape: CategoryTileShape;
   promoCards: HomepagePromoCard[];
   bannerImages: string[];

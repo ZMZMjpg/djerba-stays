@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Categories from "@/components/Categories";
@@ -13,6 +14,7 @@ import { getPublicCategories } from "@/lib/categories";
 import { getSiteImagesForPage } from "@/lib/site-images.server";
 import { imageUrl } from "@/lib/site-images";
 import { getTranslator } from "@/lib/i18n-server";
+import type { HomepageSectionKey } from "@/lib/types";
 
 export default async function HomePage() {
   const [{ t }, settings, images, categories] = await Promise.all([
@@ -28,6 +30,67 @@ export default async function HomePage() {
 
   /** Admin copy wins when written, otherwise the translated default. */
   const copy = (value: string, key: string) => (value && value.trim() ? value : t(key));
+
+  /** Every block below the hero, keyed so the admin's order decides the layout. */
+  const sectionBlocks: Record<HomepageSectionKey, React.ReactNode> = {
+    promoCards: sections.promoCards ? <PromoCards cards={settings.promoCards} /> : null,
+    categories: sections.categories ? (
+      <Categories
+        categories={categories}
+        images={images}
+        shape={settings.categoriesShape}
+        script={copy(content.categoriesScript, "home.categories.script")}
+        title={copy(content.categoriesTitle, "home.categories.title")}
+      />
+    ) : null,
+    photoBanner: sections.photoBanner ? (
+      <PhotoBanner
+        images={settings.bannerImages}
+        headline={settings.bannerHeadline}
+        subtext={settings.bannerSubtext}
+      />
+    ) : null,
+    whyUs: sections.whyUs ? (
+      <WhyDjerbaStays
+        script={copy(content.whyScript, "why.script")}
+        title={copy(content.whyTitle, "why.title")}
+        subtitle={copy(content.whySubtitle, "why.sub")}
+      />
+    ) : null,
+    closing: sections.closing ? (
+      <section className="relative overflow-hidden bg-djerba-dark">
+        {closingImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={closingImage}
+            alt="Evening on the Djerba coast"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          <div className="tile-placeholder absolute inset-0" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-b from-djerba-dark/90 via-djerba/80 to-djerba-dark/90" />
+
+        <div className="container-page relative py-24 text-center text-cream md:py-32">
+          <Reveal>
+            <p className="hand-annotation text-sea">{copy(content.closingScript, "home.closing.script")}</p>
+            <h2 className="mx-auto mt-4 max-w-2xl text-display-md text-cream">
+              {copy(content.closingTitle, "home.closing.title")}
+            </h2>
+            <p className="mx-auto mt-5 max-w-md text-[14.5px] leading-relaxed text-cream/75">
+              {copy(content.closingSubtitle, "home.closing.sub")}
+            </p>
+            <Link
+              href="/stays"
+              className="mt-9 inline-flex items-center gap-2 rounded-md bg-cream px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-djerba transition-colors duration-300 hover:bg-sand"
+            >
+              {copy(content.closingCta, "home.closing.cta")}
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+    ) : null,
+  };
 
   return (
     <>
@@ -81,68 +144,9 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {sections.promoCards && <PromoCards cards={settings.promoCards} />}
-
-        {sections.categories && (
-          <Categories
-            categories={categories}
-            images={images}
-            shape={settings.categoriesShape}
-            script={copy(content.categoriesScript, "home.categories.script")}
-            title={copy(content.categoriesTitle, "home.categories.title")}
-          />
-        )}
-
-        {sections.photoBanner && (
-          <PhotoBanner
-            images={settings.bannerImages}
-            headline={settings.bannerHeadline}
-            subtext={settings.bannerSubtext}
-          />
-        )}
-
-        {sections.whyUs && (
-          <WhyDjerbaStays
-            script={copy(content.whyScript, "why.script")}
-            title={copy(content.whyTitle, "why.title")}
-            subtitle={copy(content.whySubtitle, "why.sub")}
-          />
-        )}
-
-        {/* Closing invitation */}
-        {sections.closing && (
-          <section className="relative overflow-hidden bg-djerba-dark">
-            {closingImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={closingImage}
-                alt="Evening on the Djerba coast"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-            ) : (
-              <div className="tile-placeholder absolute inset-0" />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-b from-djerba-dark/90 via-djerba/80 to-djerba-dark/90" />
-
-            <div className="container-page relative py-24 text-center text-cream md:py-32">
-              <Reveal>
-                <p className="hand-annotation text-sea">{copy(content.closingScript, "home.closing.script")}</p>
-                <h2 className="mx-auto mt-4 max-w-2xl text-display-md text-cream">
-                  {copy(content.closingTitle, "home.closing.title")}
-                </h2>
-                <p className="mx-auto mt-5 max-w-md text-[14.5px] leading-relaxed text-cream/75">
-                  {copy(content.closingSubtitle, "home.closing.sub")}
-                </p>
-                <Link
-                  href="/stays"
-                  className="mt-9 inline-flex items-center gap-2 rounded-md bg-cream px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-djerba transition-colors duration-300 hover:bg-sand"
-                >
-                  {copy(content.closingCta, "home.closing.cta")}
-                </Link>
-              </Reveal>
-            </div>
-          </section>
-        )}
+        {settings.sectionOrder.map((key) => (
+          <Fragment key={key}>{sectionBlocks[key]}</Fragment>
+        ))}
       </main>
       <Footer />
     </>
