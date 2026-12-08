@@ -5,7 +5,8 @@ import { getHomepageSettings, updateHomepageSettings } from "@/lib/homepage-sett
 import { uploadPropertyMedia } from "@/lib/storage-upload";
 import type { HomepageContent, HomepageSections, HomepageSettings } from "@/lib/types";
 import Image from "next/image";
-import { Upload, X, Check, ImagePlus, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import { Upload, X, Check, ImagePlus, AlertCircle, ArrowUpRight } from "lucide-react";
 
 function Field({
   label,
@@ -315,7 +316,10 @@ export default function AdminHomepagePage() {
           </div>
         </Panel>
 
-        <Panel title="Category tiles" description="Heading above the six categories. Tile photos are on Site images.">
+        <Panel
+          title="Category tiles"
+          description="The tiles, their photos and their order live on the Categories page. Hide the whole block above, or hide single tiles there."
+        >
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
               label="Script line"
@@ -329,6 +333,47 @@ export default function AdminHomepagePage() {
               onChange={(v) => updateContent("categoriesTitle", v)}
               placeholder="Browse by category"
             />
+          </div>
+
+          <div className="mt-5 border-t border-ink/[0.06] pt-4">
+            <p className="field-label">Tile size</p>
+            <div className="mt-1 flex flex-wrap gap-2">
+              {(
+                [
+                  { key: "compact", label: "Compact", hint: "Small cards, less page height" },
+                  { key: "large", label: "Large", hint: "Tall photo tiles" },
+                ] as const
+              ).map((option) => {
+                const active = settings.categoriesShape === option.key;
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => touch({ ...settings, categoriesShape: option.key })}
+                    className={
+                      "rounded-md border px-3.5 py-2 text-left transition-colors " +
+                      (active
+                        ? "border-djerba bg-djerba text-cream"
+                        : "border-ink/[0.1] bg-white text-ink/60 hover:border-djerba/30 hover:text-djerba")
+                    }
+                  >
+                    <span className="block text-[12px] font-medium">{option.label}</span>
+                    <span className={"block text-[10px] " + (active ? "text-cream/70" : "text-ink/40")}>
+                      {option.hint}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <Link
+              href="/admin/categories"
+              className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-djerba transition-colors hover:text-djerba-dark"
+            >
+              Manage categories and tiles
+              <ArrowUpRight size={12} />
+            </Link>
           </div>
         </Panel>
 

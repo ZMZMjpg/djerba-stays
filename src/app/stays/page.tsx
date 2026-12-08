@@ -7,7 +7,12 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { getPublishedProperties } from "@/lib/properties";
 import { distanceKm } from "@/lib/geo";
-import { getStayCategory } from "@/lib/categories";
+import {
+  categoryDescription,
+  categoryLabel,
+  getPublicCategories,
+  propertyInCategory,
+} from "@/lib/categories";
 import { getTranslator } from "@/lib/i18n-server";
 
 export const metadata = {
@@ -31,7 +36,11 @@ interface StaysPageProps {
 
 export default async function StaysPage({ searchParams }: StaysPageProps) {
   const params = await searchParams;
-  const [{ t }, allProperties] = await Promise.all([getTranslator(), getPublishedProperties()]);
+  const [{ t, lang }, allProperties, categories] = await Promise.all([
+    getTranslator(),
+    getPublishedProperties(),
+    getPublicCategories(),
+  ]);
 
   // Ignore malformed map filters instead of letting NaN hide every result.
   const latRaw = Number(params.lat);
@@ -43,12 +52,14 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
     Number.isFinite(radiusRaw) && radiusRaw > 0 && radiusRaw <= 500 ? radiusRaw : null;
   const minBedrooms = Number(params.bedrooms);
   const bedroomFilter = Number.isFinite(minBedrooms) && minBedrooms > 0 ? minBedrooms : null;
-  const category = getStayCategory(params.category);
-  const categoryLabel = category ? t("cat." + category.slug + ".label") : "";
-  const categoryDescription = category ? t("cat." + category.slug + ".desc") : "";
+  const category = params.category
+    ? categories.find((entry) => entry.slug === params.category)
+    : undefined;
+  const categoryTitle = category ? categoryLabel(category, lang) : "";
+  const categoryIntro = category ? categoryDescription(category, lang) : "";
 
   const filtered = allProperties.filter((property) => {
-    if (category && !category.match(property)) {
+    if (category && !propertyInCategory(property, category.slug)) {
       return false;
     }
     if (params.location && !property.location.toLowerCase().includes(params.location.toLowerCase())) {
@@ -82,9 +93,9 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="hand-annotation">{t("stays.script")}</p>
-                <h1 className="mt-2 text-display-sm text-ink">{category ? categoryLabel : t("stays.all")}</h1>
+                <h1 className="mt-2 text-display-sm text-ink">{category ? categoryTitle : t("stays.all")}</h1>
                 <p className="mt-3 max-w-lg text-[14.5px] leading-relaxed text-ink/60">
-                  {category ? categoryDescription : t("stays.allDesc")}
+                  {category && categoryIntro ? categoryIntro : t("stays.allDesc")}
                 </p>
               </div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/40">
@@ -100,8 +111,12 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
               <div className="mt-5 flex flex-wrap items-center gap-2">
                 {category && (
                   <span className="inline-flex items-center gap-2 rounded-full border border-djerba/20 bg-white px-3 py-1.5 text-[11px] font-medium text-djerba">
-                    {categoryLabel}
-                    <Link href="/stays" aria-label={t("stays.clearFilter")} className="text-djerba/50 hover:text-djerba">
+                    {categoryTitle}
+                    <Link
+                      href={params.location ? "/stays?location=" + encodeURIComponent(params.location) : "/stays"}
+                      aria-label={t("stays.clearFilter")}
+                      className="text-djerba/50 hover:text-djerba"
+                    >
                       <X size={12} />
                     </Link>
                   </span>

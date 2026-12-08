@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { X, Upload, ImagePlus, Film, Check, AlertCircle, Star } from "lucide-react";
 import { createProperty, updateProperty } from "@/lib/admin-properties";
 import { uploadPropertyMedia } from "@/lib/storage-upload";
-import type { Amenity, Property, PropertyType } from "@/lib/types";
+import { getPublicCategories } from "@/lib/categories";
+import type { Amenity, Property, PropertyType, StayCategory } from "@/lib/types";
 
 const propertyTypes: PropertyType[] = ["villa", "house", "apartment", "traditional", "guesthouse"];
 
@@ -75,6 +76,8 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
   const [bathrooms, setBathrooms] = useState(initialProperty?.bathrooms?.toString() ?? "");
   const [propertyType, setPropertyType] = useState<PropertyType>(initialProperty?.propertyType ?? "villa");
   const [amenities, setAmenities] = useState<Amenity[]>(initialProperty?.amenities ?? []);
+  const [categories, setCategories] = useState<StayCategory[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(initialProperty?.categories ?? []);
   const [featured, setFeatured] = useState(initialProperty?.featured ?? false);
   const [rented, setRented] = useState(initialProperty?.rented ?? false);
   const [availableFrom, setAvailableFrom] = useState(initialProperty?.availableFrom ?? "");
@@ -87,8 +90,18 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
 
   const workingId = initialProperty?.id ?? "temp-" + Date.now();
 
+  useEffect(() => {
+    getPublicCategories().then(setCategories);
+  }, []);
+
   function toggleAmenity(amenity: Amenity) {
     setAmenities((prev) => (prev.includes(amenity) ? prev.filter((a) => a !== amenity) : [...prev, amenity]));
+  }
+
+  function toggleCategory(slug: string) {
+    setSelectedCategories((prev) =>
+      prev.includes(slug) ? prev.filter((entry) => entry !== slug) : [...prev, slug]
+    );
   }
 
   async function handleCoverUpload(file: File) {
@@ -184,6 +197,7 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
       bathrooms: bathroomsValue,
       propertyType,
       amenities,
+      categories: selectedCategories,
       media: { coverImage, images, videos },
       featured,
       status: initialProperty?.status ?? ("draft" as const),
@@ -482,7 +496,44 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
         </label>
       </Section>
 
-      <Section step="05" title="Photos & video" description="The cover image is used on cards, listings and social previews.">
+      <Section
+        step="05"
+        title="Categories"
+        description="Where this house appears when a guest taps a category on the homepage. Pick one or more."
+      >
+        {categories.length === 0 ? (
+          <p className="text-[12px] text-ink/45">No categories yet. Add them from the Categories page.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {categories.map((category) => {
+              const selected = selectedCategories.includes(category.slug);
+              return (
+                <button
+                  key={category.slug}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => toggleCategory(category.slug)}
+                  className={
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-medium transition-all duration-200 " +
+                    (selected
+                      ? "border-djerba bg-djerba text-cream"
+                      : "border-ink/10 bg-white text-ink/60 hover:border-djerba/30 hover:text-djerba")
+                  }
+                >
+                  {selected && <Check size={11} />}
+                  {category.label || category.slug}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <p className="mt-3 text-[10.5px] leading-relaxed text-ink/40">
+          Leave every chip unselected to keep using the automatic rules (pool, beach, family, type, price).
+        </p>
+      </Section>
+
+      <Section step="06" title="Photos & video" description="The cover image is used on cards, listings and social previews.">
         <div>
           <p className="field-label">Cover image</p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start">

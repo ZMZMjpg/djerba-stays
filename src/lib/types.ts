@@ -44,6 +44,8 @@ export interface Property {
   rented?: boolean;
   /** ISO date (YYYY-MM-DD) when a rented house becomes available again. */
   availableFrom?: string;
+  /** Slugs of the homepage categories this house belongs to (one or more). */
+  categories?: string[];
   createdAt: number;
   updatedAt: number;
 }
@@ -72,6 +74,30 @@ export interface HomepagePromoCard {
   linkHref: string;
   image: string;
 }
+
+/**
+ * A browsable stay category, editable from the admin.
+ * Categories are stored in Firestore (`stayCategories`) and assigned to houses
+ * through `Property.categories`.
+ */
+export interface StayCategory {
+  id: string;
+  slug: string;
+  label: string;
+  labelFr: string;
+  note: string;
+  noteFr: string;
+  description: string;
+  descriptionFr: string;
+  /** Empty means the tile is shown as a text card instead of a photo tile. */
+  image: string;
+  order: number;
+  /** true keeps the category and its houses, but hides the homepage tile. */
+  hidden: boolean;
+}
+
+/** How large the homepage category tiles are drawn. */
+export type CategoryTileShape = "large" | "compact";
 
 /** Which homepage sections are shown. */
 export interface HomepageSections {
@@ -103,6 +129,7 @@ export interface HomepageContent {
 }
 
 export interface HomepageSettings {
+  categoriesShape: CategoryTileShape;
   promoCards: HomepagePromoCard[];
   bannerImages: string[];
   bannerHeadline: string;

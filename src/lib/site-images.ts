@@ -36,17 +36,9 @@ export const siteImageGroups: SiteImageGroup[] = [
       },
     ],
   },
-  {
-    group: "Category tiles",
-    slots: [
-      { key: "category-pool", label: "Private pools", helper: "Homepage category tile.", fallback: "" },
-      { key: "category-beach-nearby", label: "Near the beach", helper: "Homepage category tile.", fallback: "" },
-      { key: "category-family", label: "Family stays", helper: "Homepage category tile.", fallback: "" },
-      { key: "category-traditional", label: "Traditional homes", helper: "Homepage category tile.", fallback: "" },
-      { key: "category-villa", label: "Luxury villas", helper: "Homepage category tile.", fallback: "" },
-      { key: "category-affordable", label: "Affordable stays", helper: "Homepage category tile.", fallback: "" },
-    ],
-  },
+  // Category tile photos now live on each category (Admin → Categories), so
+  // they are no longer edited here. Previously saved `category-*` images are
+  // still read as a fallback by the homepage tiles.
   {
     group: "Pages",
     slots: [

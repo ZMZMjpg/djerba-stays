@@ -31,6 +31,7 @@ export const defaultContent: HomepageContent = {
 };
 
 export const defaultSettings: HomepageSettings = {
+  categoriesShape: "compact",
   promoCards: [
     {
       title: "Villas with a pool",
@@ -72,6 +73,7 @@ export function mergeHomepageSettings(data?: StoredSettings | null): HomepageSet
   }
 
   return {
+    categoriesShape: data.categoriesShape === "large" ? "large" : "compact",
     promoCards:
       Array.isArray(data.promoCards) && data.promoCards.length
         ? data.promoCards

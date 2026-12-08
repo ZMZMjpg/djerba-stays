@@ -51,6 +51,32 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Stay categories: public taxonomy (labels, notes, tile photos). Only staff
+    // can add, rename or reorder them.
+    match /stayCategories/{categoryId} {
+      function isValidCategory() {
+        let d = request.resource.data;
+        return d.keys().hasOnly([
+            'slug', 'label', 'labelFr', 'note', 'noteFr',
+            'description', 'descriptionFr', 'image', 'order', 'hidden'
+          ])
+          && d.slug is string && d.slug.size() >= 1 && d.slug.size() <= 60
+          && d.label is string && d.label.size() >= 1 && d.label.size() <= 60
+          && d.labelFr is string && d.labelFr.size() <= 60
+          && d.note is string && d.note.size() <= 80
+          && d.noteFr is string && d.noteFr.size() <= 80
+          && d.description is string && d.description.size() <= 300
+          && d.descriptionFr is string && d.descriptionFr.size() <= 300
+          && d.image is string && d.image.size() <= 500
+          && d.order is int && d.order >= 0 && d.order <= 999
+          && d.hidden is bool;
+      }
+
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCategory();
+      allow delete: if isAdmin();
+    }
+
     match /exploreCategories/{categoryId} {
       allow read: if resource.data.published == true || isAdmin();
       allow create, update, delete: if isAdmin();

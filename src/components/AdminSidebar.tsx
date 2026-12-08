@@ -11,6 +11,7 @@ import {
   Palette,
   Image as ImageIcon,
   Compass,
+  Tags,
   Menu,
   X,
   ArrowUpRight,
@@ -21,6 +22,7 @@ import { useAuth } from "@/context/AuthContext";
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/properties", label: "Houses", icon: Home },
+  { href: "/admin/categories", label: "Categories", icon: Tags },
   { href: "/admin/inquiries", label: "Messages", icon: MessageSquare },
   { href: "/admin/homepage", label: "Homepage", icon: Palette },
   { href: "/admin/images", label: "Site images", icon: ImageIcon },

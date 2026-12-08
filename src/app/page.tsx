@@ -9,15 +9,17 @@ import Reveal from "@/components/Reveal";
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import { getHomepageSettingsForPage } from "@/lib/homepage-settings.server";
+import { getPublicCategories } from "@/lib/categories";
 import { getSiteImagesForPage } from "@/lib/site-images.server";
 import { imageUrl } from "@/lib/site-images";
 import { getTranslator } from "@/lib/i18n-server";
 
 export default async function HomePage() {
-  const [{ t }, settings, images] = await Promise.all([
+  const [{ t }, settings, images, categories] = await Promise.all([
     getTranslator(),
     getHomepageSettingsForPage(),
     getSiteImagesForPage(),
+    getPublicCategories(),
   ]);
 
   const heroImage = imageUrl(images, "hero");
@@ -83,7 +85,9 @@ export default async function HomePage() {
 
         {sections.categories && (
           <Categories
+            categories={categories}
             images={images}
+            shape={settings.categoriesShape}
             script={copy(content.categoriesScript, "home.categories.script")}
             title={copy(content.categoriesTitle, "home.categories.title")}
           />
