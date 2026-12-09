@@ -109,7 +109,9 @@ service cloud.firestore {
           && d.created_at is int && d.updated_at is int;
       }
 
-      allow read, create, update: if isAdmin() && isValidOwner();
+      // A read has no incoming data, so the format check only applies to writes.
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidOwner();
       allow delete: if isAdmin();
     }
 
@@ -130,12 +132,15 @@ service cloud.firestore {
           && d.property_type in ['S+0', 'S+1', 'S+2', 'S+3', 'Villa', 'Other']
           && d.bathrooms is int && d.bathrooms >= 0 && d.bathrooms <= 99
           && d.max_guests is int && d.max_guests >= 0 && d.max_guests <= 999
-          && (d.nightly_price == null || (d.nightly_price is int && d.nightly_price >= 0))
+          && (!d.keys().hasAny(['nightly_price'])
+            || d.nightly_price == null
+            || (d.nightly_price is int && d.nightly_price >= 0))
           && d.notes is string && d.notes.size() <= 1000
           && d.created_at is int && d.updated_at is int;
       }
 
-      allow read, create, update: if isAdmin() && isValidDatabaseHouse();
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidDatabaseHouse();
       allow delete: if isAdmin();
     }
 
