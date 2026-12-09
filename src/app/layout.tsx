@@ -1,26 +1,36 @@
 import type { Metadata } from "next";
-import { DM_Serif_Display, Manrope, Caveat } from "next/font/google";
+import localFont from "next/font/local";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { getLang } from "@/lib/i18n-server";
 import "./globals.css";
 
-const editorial = DM_Serif_Display({
-  subsets: ["latin"],
+/**
+ * Font files are stored in the repository. They used to be fetched from Google
+ * during the build, which sometimes failed with "Cannot read properties of null
+ * (reading '1')" when Google returned a font URL without a file extension.
+ * Self-hosting removes that network call, so the build is the same every time.
+ */
+const editorial = localFont({
+  src: "./fonts/dm-serif-display-latin.woff2",
   weight: "400",
+  style: "normal",
   variable: "--font-editorial",
   display: "swap",
 });
 
-const sans = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Manrope and Caveat are variable fonts: one file covers every weight below.
+const sans = localFont({
+  src: "./fonts/manrope-latin.woff2",
+  weight: "200 800",
+  style: "normal",
   variable: "--font-sans",
   display: "swap",
 });
 
-const hand = Caveat({
-  subsets: ["latin"],
-  weight: ["500", "600"],
+const hand = localFont({
+  src: "./fonts/caveat-latin.woff2",
+  weight: "400 700",
+  style: "normal",
   variable: "--font-hand",
   display: "swap",
 });
