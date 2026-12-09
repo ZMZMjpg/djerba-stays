@@ -94,6 +94,51 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Internal owner database. Staff only: these records are never public and
+    // are not linked to the public `properties` collection in any way.
+    match /owners/{ownerId} {
+      function isValidOwner() {
+        let d = request.resource.data;
+        return d.keys().hasOnly([
+            'code', 'owner_name', 'phone', 'notes', 'created_at', 'updated_at'
+          ])
+          && d.code is string && d.code.size() >= 1 && d.code.size() <= 20
+          && d.owner_name is string && d.owner_name.size() >= 1 && d.owner_name.size() <= 120
+          && d.phone is string && d.phone.size() <= 32
+          && d.notes is string && d.notes.size() <= 1000
+          && d.created_at is int && d.updated_at is int;
+      }
+
+      allow read, create, update: if isAdmin() && isValidOwner();
+      allow delete: if isAdmin();
+    }
+
+    match /houses_database/{houseId} {
+      function isValidDatabaseHouse() {
+        let d = request.resource.data;
+        return d.keys().hasOnly([
+            'code', 'owner_id', 'house_name', 'maps_link', 'has_pool', 'near_beach',
+            'property_type', 'bathrooms', 'max_guests', 'nightly_price', 'notes',
+            'created_at', 'updated_at'
+          ])
+          && d.code is string && d.code.size() >= 1 && d.code.size() <= 20
+          && d.owner_id is string && d.owner_id.size() >= 1 && d.owner_id.size() <= 128
+          && d.house_name is string && d.house_name.size() >= 1 && d.house_name.size() <= 120
+          && d.maps_link is string && d.maps_link.size() <= 500
+          && d.has_pool is bool
+          && d.near_beach is bool
+          && d.property_type in ['S+0', 'S+1', 'S+2', 'S+3', 'Villa', 'Other']
+          && d.bathrooms is int && d.bathrooms >= 0 && d.bathrooms <= 99
+          && d.max_guests is int && d.max_guests >= 0 && d.max_guests <= 999
+          && (d.nightly_price == null || (d.nightly_price is int && d.nightly_price >= 0))
+          && d.notes is string && d.notes.size() <= 1000
+          && d.created_at is int && d.updated_at is int;
+      }
+
+      allow read, create, update: if isAdmin() && isValidDatabaseHouse();
+      allow delete: if isAdmin();
+    }
+
     match /exploreCategories/{categoryId} {
       allow read: if resource.data.published == true || isAdmin();
       allow create, update, delete: if isAdmin();

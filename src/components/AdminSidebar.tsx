@@ -12,6 +12,7 @@ import {
   Image as ImageIcon,
   Compass,
   Tags,
+  Database,
   Menu,
   X,
   ArrowUpRight,
@@ -23,6 +24,7 @@ const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/properties", label: "Houses", icon: Home },
   { href: "/admin/categories", label: "Categories", icon: Tags },
+  { href: "/admin/database", label: "House & Owner Database", icon: Database },
   { href: "/admin/inquiries", label: "Messages", icon: MessageSquare },
   { href: "/admin/homepage", label: "Homepage", icon: Palette },
   { href: "/admin/images", label: "Site images", icon: ImageIcon },
@@ -71,8 +73,13 @@ export default function AdminSidebar() {
                 : "text-ink/60 hover:bg-ink/[0.04] hover:text-ink")
             }
           >
-            <Icon size={16} className={active ? "text-cream" : "text-ink/45 group-hover:text-djerba"} />
-            {label}
+            <Icon
+              size={16}
+              className={
+                "shrink-0 " + (active ? "text-cream" : "text-ink/45 group-hover:text-djerba")
+              }
+            />
+            <span className="leading-snug">{label}</span>
           </Link>
         );
       })}
