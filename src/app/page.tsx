@@ -99,7 +99,11 @@ export default async function HomePage() {
       <Header transparentAtTop />
       <main>
         {/* Hero */}
-        <section className="relative flex min-h-[92vh] items-center overflow-hidden bg-djerba">
+        {/* The first screen is all hero, so no white strip shows below it. */}
+        <section
+          className="relative flex min-h-screen items-center overflow-hidden bg-djerba"
+          style={{ minHeight: "100svh" }}
+        >
           {heroImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
