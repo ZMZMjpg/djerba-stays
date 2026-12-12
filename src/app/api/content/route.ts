@@ -5,7 +5,7 @@ import { isSameOrigin } from "@/lib/same-origin";
 
 export const dynamic = "force-dynamic";
 
-/** Local preview only — never active with a real Firebase project. */
+/** Local preview only - never active with a real Firebase project. */
 function allowed() {
   return isPlaceholderFirebase;
 }

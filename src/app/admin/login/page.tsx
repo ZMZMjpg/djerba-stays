@@ -50,7 +50,7 @@ export default function AdminLoginPage() {
           <div>
             <p className="hand-annotation text-sun">the island, quietly managed</p>
             <p className="mt-4 max-w-sm font-serif text-[30px] leading-[1.2]">
-              Houses, messages and photographs — all in one place.
+              Houses, messages and photographs, all in one place.
             </p>
           </div>
         </div>
@@ -125,13 +125,13 @@ export default function AdminLoginPage() {
             <p className="mt-1.5 font-mono text-[12px] text-ink/70">test@test.com</p>
             <p className="font-mono text-[12px] text-ink/70">testtest</p>
             <p className="mt-1.5 text-[10.5px] leading-relaxed text-ink/45">
-              For local preview only — disabled in production builds.
+              For local preview only. Disabled in production builds.
             </p>
           </div>
           )}
 
           <p className="mt-7 border-t border-ink/[0.07] pt-5 text-[11px] leading-relaxed text-ink/35">
-            There is no public sign-up — accounts are created by the Djerba Stays team.
+            There is no public sign-up. The Djerba Stays team creates the accounts.
           </p>
         </div>
       </div>

@@ -161,7 +161,7 @@
   }
 }
 
-/* Scroll reveal — progressive enhancement, no motion for reduced-motion users */
+/* Scroll reveal - progressive enhancement, no motion for reduced-motion users */
 .reveal {
   opacity: 0;
   transform: translateY(18px);

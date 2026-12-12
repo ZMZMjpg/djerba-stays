@@ -265,7 +265,7 @@ export default function AdminExploreForm({ initialCategory }: AdminExploreFormPr
 
       <div className="sticky bottom-4 z-10 flex flex-col-reverse gap-2 rounded-lg border border-ink/[0.07] bg-cream/95 p-3 shadow-card backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
         <p className="px-1 text-[11px] text-ink/40">
-          {published ? "Published — visible on the public site." : "Unpublished — only visible here."}
+          {published ? "Published. Visible on the public site." : "Unpublished. Only visible here."}
         </p>
         <div className="flex items-center gap-2">
           <Link

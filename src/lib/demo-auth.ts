@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * TEMPORARY demo login — remove before deploying with real security.
+ * TEMPORARY demo login - remove before deploying with real security.
  *
  * This exists only so the admin can be previewed while Firebase auth is not
  * configured. To go back to Firebase-only auth, delete this file, remove the
@@ -32,7 +32,7 @@ export function saveDemoSession(): void {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ email: DEMO_EMAIL, at: Date.now() }));
     window.dispatchEvent(new Event(DEMO_EVENT));
   } catch {
-    // Private mode or storage disabled — the session simply won't persist.
+    // Private mode or storage disabled - the session simply won't persist.
   }
 }
 

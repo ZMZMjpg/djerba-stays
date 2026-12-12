@@ -52,7 +52,7 @@ export default function Header({ transparentAtTop = false }: { transparentAtTop?
         <div className="container-page flex h-[72px] items-center justify-between gap-6 md:h-[84px]">
           <Link
             href="/"
-            aria-label="Djerba Stays — home"
+            aria-label="Djerba Stays home"
             className={
               "flex items-baseline gap-2 font-hand text-[26px] leading-none transition-colors duration-300 md:text-[28px] " +
               (solid ? "text-djerba" : "text-cream")

@@ -41,7 +41,7 @@ function AdminGuard({ children }: { children: React.ReactNode }) {
       <div className="md:pl-[248px]">
         {user?.uid === "demo-admin" && (
           <div className="bg-sun/20 px-4 py-2 text-center text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ink/60 sm:px-6 md:px-10">
-            Demo mode — temporary login, secure it with Firebase before deploying
+            Demo mode. Temporary login. Secure it with Firebase before deploying.
           </div>
         )}
         <main className="mx-auto w-full max-w-6xl px-4 pb-16 pt-20 sm:px-6 md:px-10 md:pt-10">

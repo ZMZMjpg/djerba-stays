@@ -69,7 +69,7 @@ export const defaultSettings: HomepageSettings = {
     },
     {
       title: "Family stays",
-      description: "Spacious houses with room to spread out — S+2 and up.",
+      description: "Spacious houses with room to spread out, from S+2 and up.",
       linkText: "Find family stays",
       linkHref: "/stays?bedrooms=2",
       image: "/photo2.jpg",

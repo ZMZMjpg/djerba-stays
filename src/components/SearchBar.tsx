@@ -7,7 +7,7 @@ import MapSearchModal from "./MapSearchModal";
 import { useLang } from "@/context/LanguageContext";
 import { todayIso } from "@/lib/validation";
 
-export default function SearchBar() {
+export default function SearchBar({ category }: { category?: string }) {
   const router = useRouter();
   const { t } = useLang();
   const [location, setLocation] = useState("");
@@ -42,6 +42,8 @@ export default function SearchBar() {
     if (checkIn) params.set("checkIn", checkIn);
     if (bedrooms) params.set("bedrooms", bedrooms);
     if (pool) params.set("pool", pool);
+    // Keep the category the guest arrived from, so the list stays filtered.
+    if (category) params.set("category", category);
     router.push(`/stays?${params.toString()}`);
   }
 

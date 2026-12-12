@@ -592,7 +592,7 @@ export default function AdminOwnersDatabasePage() {
                         className="border-b border-ink/[0.04] transition-colors last:border-0 hover:bg-shell/50"
                       >
                         <td className="whitespace-nowrap px-5 py-3 font-mono text-[11.5px] text-ink/50">
-                          {owner.code || "—"}
+                          {owner.code || "-"}
                         </td>
                         <td className="px-4 py-3">
                           <p className="font-medium text-ink">{owner.owner_name}</p>
@@ -600,7 +600,7 @@ export default function AdminOwnersDatabasePage() {
                             <p className="mt-0.5 line-clamp-1 text-[11.5px] text-ink/40">{owner.notes}</p>
                           )}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-ink/70">{owner.phone || "—"}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-ink/70">{owner.phone || "-"}</td>
                         <td className="px-4 py-3">
                           <span className="inline-flex rounded-full bg-ink/[0.05] px-2.5 py-1 text-[10.5px] font-semibold text-ink/55">
                             {owned.length}
@@ -632,7 +632,7 @@ export default function AdminOwnersDatabasePage() {
                   <div key={owner.id} className="rounded-lg border border-ink/[0.07] bg-white p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="font-mono text-[10.5px] text-ink/40">{owner.code || "—"}</p>
+                        <p className="font-mono text-[10.5px] text-ink/40">{owner.code || "-"}</p>
                         <p className="truncate text-[13.5px] font-medium text-ink">{owner.owner_name}</p>
                         <p className="mt-0.5 text-[11.5px] text-ink/50">{owner.phone || "No phone"}</p>
                       </div>
@@ -700,11 +700,11 @@ export default function AdminOwnersDatabasePage() {
                       className="border-b border-ink/[0.04] transition-colors last:border-0 hover:bg-shell/50"
                     >
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-ink/50">
-                        {house.code || "—"}
+                        {house.code || "-"}
                       </td>
                       <td className="px-3 py-3 font-medium text-ink">{house.house_name}</td>
-                      <td className="px-3 py-3 text-ink/70">{owner?.owner_name ?? "—"}</td>
-                      <td className="whitespace-nowrap px-3 py-3 text-ink/60">{owner?.phone || "—"}</td>
+                      <td className="px-3 py-3 text-ink/70">{owner?.owner_name ?? "-"}</td>
+                      <td className="whitespace-nowrap px-3 py-3 text-ink/60">{owner?.phone || "-"}</td>
                       <td className="whitespace-nowrap px-3 py-3 text-ink/60">{house.property_type}</td>
                       <td className="px-3 py-3">
                         <YesNo value={house.has_pool} />
@@ -715,7 +715,7 @@ export default function AdminOwnersDatabasePage() {
                       <td className="px-3 py-3 text-ink/60">{house.bathrooms}</td>
                       <td className="px-3 py-3 text-ink/60">{house.max_guests}</td>
                       <td className="whitespace-nowrap px-3 py-3 text-ink/70">
-                        {house.nightly_price === null ? "—" : house.nightly_price + " TND"}
+                        {house.nightly_price === null ? "-" : house.nightly_price + " TND"}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
@@ -743,7 +743,7 @@ export default function AdminOwnersDatabasePage() {
                 <div key={house.id} className="rounded-lg border border-ink/[0.07] bg-white p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-mono text-[10.5px] text-ink/40">{house.code || "—"}</p>
+                      <p className="font-mono text-[10.5px] text-ink/40">{house.code || "-"}</p>
                       <p className="truncate text-[13.5px] font-medium text-ink">{house.house_name}</p>
                       <p className="mt-0.5 truncate text-[11.5px] text-ink/50">
                         {owner?.owner_name ?? "No owner"} {owner?.phone ? "· " + owner.phone : ""}
@@ -1218,7 +1218,7 @@ function OwnerDetails({ owner, houses }: { owner?: OwnerRecord; houses: HouseRec
     <div className="grid gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <DetailRow label="Owner ID">
-          <span className="font-mono text-[12px]">{owner.code || "—"}</span>
+          <span className="font-mono text-[12px]">{owner.code || "-"}</span>
         </DetailRow>
         <DetailRow label="Phone">
           {owner.phone ? (
@@ -1226,11 +1226,11 @@ function OwnerDetails({ owner, houses }: { owner?: OwnerRecord; houses: HouseRec
               <Phone size={12} /> {owner.phone}
             </a>
           ) : (
-            "—"
+            "-"
           )}
         </DetailRow>
       </div>
-      <DetailRow label="Internal notes">{owner.notes || "—"}</DetailRow>
+      <DetailRow label="Internal notes">{owner.notes || "-"}</DetailRow>
       <div>
         <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/35">
           Houses ({houses.length})
@@ -1262,17 +1262,17 @@ function HouseDetails({ house, owner }: { house?: HouseRecord; owner?: OwnerReco
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <DetailRow label="House ID">
-        <span className="font-mono text-[12px]">{house.code || "—"}</span>
+        <span className="font-mono text-[12px]">{house.code || "-"}</span>
       </DetailRow>
       <DetailRow label="Owner">
-        {owner ? owner.owner_name + " (" + owner.code + ")" : "—"}
+        {owner ? owner.owner_name + " (" + owner.code + ")" : "-"}
         {owner?.phone && (
           <p className="mt-0.5 text-[11.5px] text-ink/50">{owner.phone}</p>
         )}
       </DetailRow>
       <DetailRow label="Property type">{house.property_type}</DetailRow>
       <DetailRow label="Nightly price">
-        {house.nightly_price === null ? "—" : house.nightly_price + " TND"}
+        {house.nightly_price === null ? "-" : house.nightly_price + " TND"}
       </DetailRow>
       <DetailRow label="Pool">{house.has_pool ? "Yes" : "No"}</DetailRow>
       <DetailRow label="Near the beach">{house.near_beach ? "Yes" : "No"}</DetailRow>
@@ -1289,11 +1289,11 @@ function HouseDetails({ house, owner }: { house?: HouseRecord; owner?: OwnerReco
             Open map <ArrowUpRight size={12} />
           </a>
         ) : (
-          "—"
+          "-"
         )}
       </DetailRow>
       <div className="sm:col-span-2">
-        <DetailRow label="Internal notes">{house.notes || "—"}</DetailRow>
+        <DetailRow label="Internal notes">{house.notes || "-"}</DetailRow>
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ Premium vacation-rental website for Djerba, Tunisia. Built with Next.js (App Rou
 ## Stack
 
 - **Framework:** Next.js 14, TypeScript
-- **Styling:** Tailwind CSS (custom brand design system — see `tailwind.config.ts`)
+- **Styling:** Tailwind CSS (custom brand design system - see `tailwind.config.ts`)
 - **Backend:** Firebase (Auth, Firestore, Storage)
 - **Hosting:** Vercel
 - **Icons:** Lucide
@@ -35,7 +35,7 @@ Premium vacation-rental website for Djerba, Tunisia. Built with Next.js (App Rou
 2. Enable **Authentication** → Email/Password provider.
 3. Enable **Firestore Database** (production mode).
 4. Enable **Storage**.
-5. Manually create your first admin user under Authentication → Users — there is no public sign-up flow by design.
+5. Manually create your first admin user under Authentication → Users - there is no public sign-up flow by design.
 6. Deploy security rules from this repo:
 ```bash
    firebase login

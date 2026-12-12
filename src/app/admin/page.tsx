@@ -107,7 +107,7 @@ export default function AdminDashboardPage() {
               <li key={inquiry.id}>
                 <Link href="/admin/inquiries" className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-shell/60">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-shell text-[11px] font-semibold uppercase text-djerba">
-                    {inquiry.name?.slice(0, 2) || "—"}
+                    {inquiry.name?.slice(0, 2) || "-"}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-medium text-ink">{inquiry.name}</span>

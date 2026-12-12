@@ -61,7 +61,7 @@ export default function AdminExplorePage() {
               <Compass size={19} />
             </span>
             <p className="mt-4 font-serif text-lg text-ink/70">No categories yet.</p>
-            <p className="mt-2 text-[12.5px] text-ink/40">Add restaurants, beaches, transport — anything worth sharing.</p>
+            <p className="mt-2 text-[12.5px] text-ink/40">Add restaurants, beaches, transport, or anything worth sharing.</p>
           </div>
         ) : (
           <div className="overflow-hidden rounded-lg border border-ink/[0.07] bg-white">

@@ -33,7 +33,9 @@ export default async function HomePage() {
 
   /** Every block below the hero, keyed so the admin's order decides the layout. */
   const sectionBlocks: Record<HomepageSectionKey, React.ReactNode> = {
-    promoCards: sections.promoCards ? <PromoCards cards={settings.promoCards} /> : null,
+    promoCards: sections.promoCards ? (
+      <PromoCards cards={settings.promoCards} categories={categories} />
+    ) : null,
     categories: sections.categories ? (
       <Categories
         categories={categories}

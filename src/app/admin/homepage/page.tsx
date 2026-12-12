@@ -2,12 +2,14 @@
 
 import { useEffect, useId, useState } from "react";
 import { getHomepageSettings, updateHomepageSettings } from "@/lib/homepage-settings";
+import { getPublicCategories } from "@/lib/categories";
 import { uploadPropertyMedia } from "@/lib/storage-upload";
 import type {
   HomepageContent,
   HomepageSectionKey,
   HomepageSections,
   HomepageSettings,
+  StayCategory,
 } from "@/lib/types";
 import Image from "next/image";
 import Link from "next/link";
@@ -100,9 +102,11 @@ export default function AdminHomepagePage() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+  const [categories, setCategories] = useState<StayCategory[]>([]);
 
   useEffect(() => {
     getHomepageSettings().then(setSettings);
+    getPublicCategories().then(setCategories);
   }, []);
 
   if (!settings) {
@@ -367,7 +371,33 @@ export default function AdminHomepagePage() {
                     multiline
                   />
                   <Field label="Link text" value={card.linkText} onChange={(v) => updateCard(index, "linkText", v)} />
-                  <Field label="Link URL" value={card.linkHref} onChange={(v) => updateCard(index, "linkHref", v)} />
+                  <div>
+                    <label htmlFor={"card-category-" + index} className="field-label">
+                      Opens this category
+                    </label>
+                    <select
+                      id={"card-category-" + index}
+                      value={card.category ?? ""}
+                      onChange={(e) => updateCard(index, "category", e.target.value)}
+                      className="field cursor-pointer"
+                    >
+                      <option value="">No category, use the link below</option>
+                      {categories.map((entry) => (
+                        <option key={entry.slug} value={entry.slug}>
+                          {entry.label || entry.slug}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="mt-1 text-[10.5px] leading-relaxed text-ink/40">
+                      Pick a category and the card opens only the stays in it.
+                    </p>
+                  </div>
+                  <Field
+                    label="Link URL"
+                    value={card.linkHref}
+                    onChange={(v) => updateCard(index, "linkHref", v)}
+                    hint="Used only when no category is picked above."
+                  />
                 </div>
               </div>
             ))}
@@ -435,7 +465,7 @@ export default function AdminHomepagePage() {
           </div>
         </Panel>
 
-        <Panel title="Photo slider" description="Add as many photos as you like — they rotate every 5 seconds.">
+        <Panel title="Photo slider" description="Add as many photos as you like. They rotate every 5 seconds.">
           <div className="flex flex-wrap gap-2.5">
             {settings.bannerImages.map((src) => (
               <div key={src} className="group relative h-24 w-32 overflow-hidden rounded-md bg-sand">

@@ -10,7 +10,7 @@ import { auth } from "./firebase";
 import { clearDemoSession, demoLoginEnabled, demoUser, isDemoLogin, saveDemoSession } from "./demo-auth";
 
 export async function signIn(email: string, password: string): Promise<User> {
-  // Temporary demo access — local development only. See src/lib/demo-auth.ts.
+  // Temporary demo access - local development only. See src/lib/demo-auth.ts.
   if (demoLoginEnabled && isDemoLogin(email, password)) {
     saveDemoSession();
     return demoUser();

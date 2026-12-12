@@ -8,7 +8,8 @@ import {
 } from "firebase/firestore";
 import { db, isPlaceholderFirebase } from "./firebase";
 import type { Lang } from "./i18n";
-import type { Property, StayCategory } from "./types";
+import type { HomepagePromoCard, Property, StayCategory } from "./types";
+import { safeHref } from "./validation";
 
 export const STAY_CATEGORIES_COLLECTION = "stayCategories";
 
@@ -25,8 +26,8 @@ export const defaultStayCategories: StayCategory[] = [
     labelFr: "Piscines privées",
     note: "Cool water, quiet gardens",
     noteFr: "Eau fraîche, jardins calmes",
-    description: "Villas and houses with a pool of their own — no sharing, no schedule.",
-    descriptionFr: "Villas et maisons avec leur propre piscine — sans partage, sans horaire.",
+    description: "Villas and houses with a pool of their own. No sharing, no schedule.",
+    descriptionFr: "Villas et maisons avec leur propre piscine. Sans partage, sans horaire.",
     image: "",
     order: 0,
     hidden: false,
@@ -64,8 +65,8 @@ export const defaultStayCategories: StayCategory[] = [
     labelFr: "Maisons traditionnelles",
     note: "Whitewash and vaults",
     noteFr: "Blancs de chaux et voûtes",
-    description: "Djerban architecture — thick walls, whitewash, and rooms that stay cool.",
-    descriptionFr: "L'architecture de Djerba — murs épais, chaux blanche et pièces qui restent fraîches.",
+    description: "Djerban architecture: thick walls, whitewash, and rooms that stay cool.",
+    descriptionFr: "L'architecture de Djerba : murs épais, chaux blanche et pièces qui restent fraîches.",
     image: "",
     order: 3,
     hidden: false,
@@ -113,6 +114,67 @@ const legacyMatchers: Record<string, (property: Property) => boolean> = {
   villa: (property) => property.propertyType === "villa",
   affordable: (property) => property.price > 0 && property.price <= AFFORDABLE_PRICE_CEILING,
 };
+
+/**
+ * Older promo cards stored a plain filter link. Cards with no category set are
+ * mapped from that link, so an existing card keeps working after this change.
+ */
+const legacyPromoLinks: Record<string, string> = {
+  "/stays?pool=yes": "pool",
+  "/stays?beach=yes": "beach-nearby",
+  "/stays?bedrooms=2": "family",
+};
+
+/** The list every category card opens. */
+export function categoryHref(slug: string): string {
+  return "/stays?category=" + encodeURIComponent(slug);
+}
+
+/**
+ * The category for a slug. The six starter categories keep working when the
+ * owner has saved only a few of their own, so an old card link still opens the
+ * right list instead of an empty page.
+ */
+export function findCategory(
+  categories: StayCategory[],
+  slug: string
+): StayCategory | undefined {
+  const clean = (slug || "").trim();
+  if (!clean) return undefined;
+  return (
+    categories.find((entry) => entry.slug === clean) ??
+    defaultStayCategories.find((entry) => entry.slug === clean)
+  );
+}
+
+/**
+ * Where a homepage card should go. A chosen category wins, so the card always
+ * opens the stays in that category. A plain link is used when no category fits.
+ */
+export function promoCardHref(
+  card: HomepagePromoCard,
+  categories: StayCategory[]
+): string {
+  const chosen = (card.category ?? "").trim();
+  if (findCategory(categories, chosen)) return categoryHref(chosen);
+
+  const href = (card.linkHref ?? "").trim();
+  const legacy = legacyPromoLinks[href];
+  if (legacy) return categoryHref(legacy);
+
+  // A card titled like a category ("Near the beach") opens that category when
+  // it points at the whole list or at no page yet.
+  if (href === "" || href === "/stays") {
+    const title = (card.title ?? "").trim().toLowerCase();
+    const pool = [...categories, ...defaultStayCategories];
+    const matching = pool.find(
+      (entry) => title.length > 0 && categoryLabel(entry, "en").toLowerCase() === title
+    );
+    if (matching) return categoryHref(matching.slug);
+  }
+
+  return safeHref(href, "/stays");
+}
 
 export function propertyInCategory(property: Property, slug: string): boolean {
   const assigned = Array.isArray(property.categories) ? property.categories : [];

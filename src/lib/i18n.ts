@@ -26,7 +26,7 @@ const en: Record<string, string> = {
   "home.eyebrow": "Djerba · Tunisia",
   "home.title": "Find your place in the sun.",
   "home.subtitle":
-    "Villas, family houses and traditional homes across the island — chosen by people who actually live here.",
+    "Villas, family houses and traditional homes across the island, chosen by people who actually live here.",
   "home.curated": "Curated on the island",
   "home.scroll": "Scroll",
   "home.categories.script": "a pool kind of day",
@@ -41,7 +41,7 @@ const en: Record<string, string> = {
 
   "cat.pool.label": "Private pools",
   "cat.pool.note": "Cool water, quiet gardens",
-  "cat.pool.desc": "Villas and houses with a pool of their own — no sharing, no schedule.",
+  "cat.pool.desc": "Villas and houses with a pool of their own. No sharing, no schedule.",
   "cat.beach-nearby.label": "Near the beach",
   "cat.beach-nearby.note": "Minutes from the sand",
   "cat.beach-nearby.desc": "Stays a short walk from the sea, for mornings that start in the water.",
@@ -50,7 +50,7 @@ const en: Record<string, string> = {
   "cat.family.desc": "Two bedrooms and up, with the space a family actually needs.",
   "cat.traditional.label": "Traditional homes",
   "cat.traditional.note": "Whitewash and vaults",
-  "cat.traditional.desc": "Djerban architecture — thick walls, whitewash, and rooms that stay cool.",
+  "cat.traditional.desc": "Djerban architecture: thick walls, whitewash, and rooms that stay cool.",
   "cat.villa.label": "Luxury villas",
   "cat.villa.note": "Privacy, space, sunlight",
   "cat.villa.desc": "The full house, the terrace, and the long golden evenings.",
@@ -62,7 +62,7 @@ const en: Record<string, string> = {
   "why.title": "A local team, not a booking algorithm.",
   "why.sub": "We live here. We know the houses, the neighbours and the way the light falls in the afternoon.",
   "why.item1.title": "Verified, local stays",
-  "why.item1.desc": "Every property is known to us personally — not scraped from another platform.",
+  "why.item1.desc": "Every property is known to us personally. Nothing is scraped from another platform.",
   "why.item2.title": "Real local knowledge",
   "why.item2.desc": "We know Djerba. We'll point you to the right area for what you're after.",
   "why.item3.title": "A human on the other end",
@@ -75,6 +75,7 @@ const en: Record<string, string> = {
   "stays.countOther": "stays",
   "stays.empty": "No properties found.",
   "stays.emptySub": "Try adjusting your filters, or get in touch and we'll find the right stay for you.",
+  "stays.suggest": "Try a place we do have:",
   "stays.resultsEmpty": "No results for the selected filters.",
   "stays.within": "Within {radius} km",
   "stays.clearAll": "Clear all",
@@ -134,9 +135,9 @@ const en: Record<string, string> = {
   "about.p1":
     "Djerba Stays started with a simple idea: the island deserves a better way to find a place to stay than scrolling through generic listings that could belong anywhere.",
   "about.p2":
-    "We're a small local team based on Djerba. Every property on this site is one we know personally — the owners, the neighborhood, what the mornings actually feel like there.",
+    "We're a small local team based on Djerba. Every property on this site is one we know personally: the owners, the neighborhood, what the mornings actually feel like there.",
   "about.p3":
-    "Whether you're a Tunisian family looking for a summer house, a couple wanting a quiet villa with a pool, or a group of friends chasing warm evenings by the sea, we're here to help you find the right stay — and to actually reply when you reach out.",
+    "Whether you're a Tunisian family looking for a summer house, a couple wanting a quiet villa with a pool, or a group of friends chasing warm evenings by the sea, we're here to help you find the right stay, and to actually reply when you reach out.",
   "about.caption": "Houmt Souk and the coast, from the rooftops.",
 
   "contact.script": "say hello",
@@ -222,7 +223,7 @@ const fr: Record<string, string> = {
   "home.eyebrow": "Djerba · Tunisie",
   "home.title": "Trouvez votre place au soleil.",
   "home.subtitle":
-    "Villas, maisons familiales et demeures traditionnelles sur toute l'île — choisies par ceux qui y vivent vraiment.",
+    "Villas, maisons familiales et demeures traditionnelles sur toute l'île, choisies par ceux qui y vivent vraiment.",
   "home.curated": "Sélectionné sur l'île",
   "home.scroll": "Défiler",
   "home.categories.script": "un jour de piscine",
@@ -237,7 +238,7 @@ const fr: Record<string, string> = {
 
   "cat.pool.label": "Piscines privées",
   "cat.pool.note": "Eau fraîche, jardins calmes",
-  "cat.pool.desc": "Villas et maisons avec leur propre piscine — sans partage, sans horaire.",
+  "cat.pool.desc": "Villas et maisons avec leur propre piscine. Sans partage, sans horaire.",
   "cat.beach-nearby.label": "Près de la plage",
   "cat.beach-nearby.note": "À quelques minutes du sable",
   "cat.beach-nearby.desc": "Des séjours à deux pas de la mer, pour des matins qui commencent dans l'eau.",
@@ -246,7 +247,7 @@ const fr: Record<string, string> = {
   "cat.family.desc": "Deux chambres et plus, avec l'espace dont une famille a vraiment besoin.",
   "cat.traditional.label": "Maisons traditionnelles",
   "cat.traditional.note": "Blancs de chaux et voûtes",
-  "cat.traditional.desc": "L'architecture de Djerba — murs épais, chaux blanche et pièces qui restent fraîches.",
+  "cat.traditional.desc": "L'architecture de Djerba : murs épais, chaux blanche et pièces qui restent fraîches.",
   "cat.villa.label": "Villas de luxe",
   "cat.villa.note": "Intimité, espace, lumière",
   "cat.villa.desc": "La maison entière, la terrasse et les longues soirées dorées.",
@@ -258,7 +259,7 @@ const fr: Record<string, string> = {
   "why.title": "Une équipe locale, pas un algorithme de réservation.",
   "why.sub": "Nous vivons ici. Nous connaissons les maisons, les voisins et la lumière de l'après-midi.",
   "why.item1.title": "Séjours vérifiés, locaux",
-  "why.item1.desc": "Chaque bien nous est connu personnellement — rien n'est copié d'une autre plateforme.",
+  "why.item1.desc": "Chaque bien nous est connu personnellement. Rien n'est copié d'une autre plateforme.",
   "why.item2.title": "Une vraie connaissance de l'île",
   "why.item2.desc": "Nous connaissons Djerba. Nous vous orienterons vers le bon quartier.",
   "why.item3.title": "Quelqu'un au bout du fil",
@@ -271,6 +272,7 @@ const fr: Record<string, string> = {
   "stays.countOther": "séjours",
   "stays.empty": "Aucun bien trouvé.",
   "stays.emptySub": "Ajustez vos filtres, ou écrivez-nous et nous trouverons le bon séjour pour vous.",
+  "stays.suggest": "Essayez un lieu que nous avons :",
   "stays.resultsEmpty": "Aucun résultat pour les filtres sélectionnés.",
   "stays.within": "Dans un rayon de {radius} km",
   "stays.clearAll": "Tout effacer",
@@ -330,9 +332,9 @@ const fr: Record<string, string> = {
   "about.p1":
     "Djerba Stays est né d'une idée simple : l'île mérite une meilleure façon de trouver où dormir que de faire défiler des annonces génériques qui pourraient être n'importe où.",
   "about.p2":
-    "Nous sommes une petite équipe locale installée à Djerba. Chaque bien de ce site est un bien que nous connaissons personnellement — les propriétaires, le quartier, ce que les matins y ressemblent vraiment.",
+    "Nous sommes une petite équipe locale installée à Djerba. Chaque bien de ce site est un bien que nous connaissons personnellement : les propriétaires, le quartier, ce que les matins y ressemblent vraiment.",
   "about.p3":
-    "Que vous soyez une famille tunisienne à la recherche d'une maison d'été, un couple qui veut une villa calme avec piscine, ou un groupe d'amis en quête de soirées douces au bord de la mer, nous sommes là pour vous aider à trouver le bon séjour — et pour vous répondre vraiment.",
+    "Que vous soyez une famille tunisienne à la recherche d'une maison d'été, un couple qui veut une villa calme avec piscine, ou un groupe d'amis en quête de soirées douces au bord de la mer, nous sommes là pour vous aider à trouver le bon séjour, et pour vous répondre vraiment.",
   "about.caption": "Houmt Souk et la côte, vue des toits.",
 
   "contact.script": "dites bonjour",

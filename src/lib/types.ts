@@ -72,6 +72,8 @@ export interface HomepagePromoCard {
   description: string;
   linkText: string;
   linkHref: string;
+  /** Slug of the stay category this card opens. Empty means "use linkHref". */
+  category?: string;
   image: string;
 }
 

@@ -653,7 +653,7 @@ export default function AdminPropertyForm({ initialProperty }: AdminPropertyForm
         <p className="px-1 text-[11px] text-ink/40">
           {initialProperty
             ? "Changes are live for visitors as soon as you save."
-            : "Saved as a draft — publish it from the Houses list."}
+            : "Saved as a draft. Publish it from the Houses list."}
         </p>
         <div className="flex items-center gap-2">
           <Link

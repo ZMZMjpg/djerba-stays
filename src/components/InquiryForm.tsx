@@ -121,7 +121,7 @@ export default function InquiryForm({
         <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink/55">{t("inquiry.sub")}</p>
       </div>
 
-      {/* Honeypot — visually hidden, never focusable. */}
+      {/* Honeypot - visually hidden, never focusable. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label htmlFor="inq-company">Company</label>
         <input

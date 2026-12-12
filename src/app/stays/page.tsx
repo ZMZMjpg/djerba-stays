@@ -10,9 +10,11 @@ import { distanceKm } from "@/lib/geo";
 import {
   categoryDescription,
   categoryLabel,
+  findCategory,
   getPublicCategories,
   propertyInCategory,
 } from "@/lib/categories";
+import { matchesText, normalizeSearch } from "@/lib/search";
 import { getTranslator } from "@/lib/i18n-server";
 
 export const metadata = {
@@ -52,9 +54,7 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
     Number.isFinite(radiusRaw) && radiusRaw > 0 && radiusRaw <= 500 ? radiusRaw : null;
   const minBedrooms = Number(params.bedrooms);
   const bedroomFilter = Number.isFinite(minBedrooms) && minBedrooms > 0 ? minBedrooms : null;
-  const category = params.category
-    ? categories.find((entry) => entry.slug === params.category)
-    : undefined;
+  const category = findCategory(categories, params.category ?? "");
   const categoryTitle = category ? categoryLabel(category, lang) : "";
   const categoryIntro = category ? categoryDescription(category, lang) : "";
 
@@ -62,7 +62,8 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
     if (category && !propertyInCategory(property, category.slug)) {
       return false;
     }
-    if (params.location && !property.location.toLowerCase().includes(params.location.toLowerCase())) {
+    // A typo such as "midon" still finds "Midoun", and the house name counts.
+    if (params.location && !matchesText(property.location + " " + property.name, params.location)) {
       return false;
     }
     if (bedroomFilter !== null && property.bedrooms < bedroomFilter) {
@@ -84,6 +85,13 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
     return true;
   });
 
+  // Places the site does have, offered when a search finds nothing.
+  const knownPlaces = params.location
+    ? Array.from(new Set(allProperties.map((entry) => entry.location.trim()).filter(Boolean)))
+        .filter((place) => normalizeSearch(place) !== normalizeSearch(params.location ?? ""))
+        .slice(0, 4)
+    : [];
+
   return (
     <>
       <Header />
@@ -104,7 +112,7 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
             </div>
 
             <div className="mt-8">
-              <SearchBar />
+              <SearchBar category={params.category} />
             </div>
 
             {(category || params.location || lat !== null) && (
@@ -150,7 +158,7 @@ export default async function StaysPage({ searchParams }: StaysPageProps) {
 
         <section className="container-page pt-12">
           <Reveal>
-            <PropertyGrid properties={filtered} />
+            <PropertyGrid properties={filtered} suggestions={knownPlaces} />
           </Reveal>
         </section>
       </main>

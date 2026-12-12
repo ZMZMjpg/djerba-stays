@@ -154,7 +154,7 @@ export default function AdminInquiriesPage() {
                 className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-shell/40 sm:px-5"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-shell text-[11px] font-semibold uppercase text-djerba">
-                  {inquiry.name?.slice(0, 2) || "—"}
+                  {inquiry.name?.slice(0, 2) || "-"}
                 </span>
 
                 <span className="min-w-0 flex-1">
